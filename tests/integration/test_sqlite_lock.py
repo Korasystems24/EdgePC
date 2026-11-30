@@ -124,12 +124,13 @@ async def test_cancelled_retention_returns_connection_and_db_stays_writable(
     )  # чужая блокировка ушла
 
     assert task.done(), "отменённая очистка не завершилась"
+    # Запись ждёт, пока доделается начатая очистка, и обязана пройти.
+    async with asyncio.timeout(10):
+        await repo.save(_packet())
     assert not client._session_lock.locked(), "лок сессии остался захваченным"  # pyright: ignore[reportPrivateUsage]
     assert client.engine.pool.checkedout() == 0, (  # pyright: ignore[reportAttributeAccessIssue]
         f"соединение не вернулось в пул: {client.engine.pool.status()}"
     )
-    async with asyncio.timeout(10):
-        await repo.save(_packet())
     probe = sqlite3.connect(db_path, timeout=0)
     try:
         probe.execute("BEGIN IMMEDIATE")

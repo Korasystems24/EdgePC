@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from sqlite3 import Connection as SQLite3Connection
@@ -32,6 +32,10 @@ SQLITE_BUSY_TIMEOUT_MS = 5000
 # WAL на каждом commit.
 SQLITE_SYNCHRONOUS = "FULL"
 
+# Сколько ждать при закрытии клиента операции, которые доделываются в фоне после
+# отмены вызывающего: дольше busy_timeout они не висят.
+SQLITE_BACKGROUND_GRACE_S = SQLITE_BUSY_TIMEOUT_MS / 1000 + 5
+
 
 class SqliteClient(DatabaseClient):
     def __init__(
@@ -60,6 +64,7 @@ class SqliteClient(DatabaseClient):
 
         self._register_per_connection_pragmas()
         self._session_lock = asyncio.Lock()
+        self._background: set[asyncio.Task[object]] = set()
         self.session_factory: async_sessionmaker[AsyncSession] = async_sessionmaker(
             bind=self.engine,
             autoflush=False,
@@ -114,5 +119,30 @@ class SqliteClient(DatabaseClient):
         async with self._session_lock, self.session_factory() as session:
             yield session
 
+    async def run[T](self, work: Callable[[AsyncSession], Awaitable[T]]) -> T:
+        """Работа с БД в отдельной задаче, вызывающий ждёт её через shield.
+
+        Отмена посреди SQL-операции (таймаут очистки, рестарт воркера watchdog'ом)
+        ломает связку SQLAlchemy + aiosqlite: соединение объявляется испорченным,
+        его закрытие встаёт в очередь занятого потока aiosqlite, event loop
+        зависает, а брошенное соединение держит блокировку записи — отсюда
+        `database is locked` на проде (tests/integration/test_sqlite_lock.py).
+        Поэтому отмена сюда не доходит: вызывающий получает CancelledError/
+        TimeoutError сразу, а начатая операция завершается в фоне (не дольше
+        busy_timeout) и возвращает соединение в пул.
+        """
+        task: asyncio.Task[T] = asyncio.ensure_future(self._run_in_session(work))
+        self._background.add(task)  # pyright: ignore[reportArgumentType]
+        task.add_done_callback(self._background.discard)  # pyright: ignore[reportArgumentType]
+        return await asyncio.shield(task)
+
+    async def _run_in_session[T](
+        self, work: Callable[[AsyncSession], Awaitable[T]]
+    ) -> T:
+        async with self.session() as session:
+            return await work(session)
+
     async def close(self) -> None:
+        if self._background:
+            await asyncio.wait(set(self._background), timeout=SQLITE_BACKGROUND_GRACE_S)
         await self.engine.dispose()
