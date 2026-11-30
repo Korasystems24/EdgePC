@@ -21,6 +21,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "basedpyright>=1.32.1",
+    "import-linter>=2.17",
     "ruff>=0.16.3",
     "types-psutil>=7.2.2.20260518",
 ]
@@ -38,3 +39,44 @@ known-third-party = ["alembic"]
 [tool.pyright]
 typeCheckingMode = "strict"
 include = ["src", "main.py"]
+
+# Границы слоёв (edge-agent, docs/architecture/ARCHITECTURE.md §5, ADR 0001).
+# Исключения Э-Е1…Э-Е3 — ARCHITECTURE.md §7; убирать по одному, новых не добавлять.
+[tool.importlinter]
+root_package = "src"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Слои edgepc"
+type = "layers"
+containers = ["src"]
+layers = [
+    "bootstrap : composition : runtime",
+    "application | infrastructure",
+    "config : logging_config",
+    "domain",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "domain чистый"
+type = "forbidden"
+source_modules = ["src.domain"]
+forbidden_modules = ["sqlalchemy", "httpx", "zeep", "requests", "pydantic_settings"]
+
+[[tool.importlinter.contracts]]
+name = "application без клиентов"
+type = "forbidden"
+source_modules = ["src.application"]
+forbidden_modules = ["sqlalchemy", "httpx", "zeep", "requests"]
+
+[[tool.importlinter.contracts]]
+name = "application не растит зависимость от настроек"
+type = "forbidden"
+source_modules = ["src.application"]
+forbidden_modules = ["src.config"]
+ignore_imports = [
+    "src.application.ingestion.worker -> src.config.settings",   # Э-Е1
+    "src.application.dispatch.worker -> src.config.settings",    # Э-Е2
+    "src.application.watchdog.watchdog -> src.config.settings",  # Э-Е3
+]
