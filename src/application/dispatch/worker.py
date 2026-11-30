@@ -11,6 +11,7 @@ from src.domain.exceptions import (
 )
 
 NETWORK_LOG_KEY = "network"
+RETENTION_LOG_KEY = "retention"
 
 
 class DispatchWorker(TickWorker):
@@ -29,6 +30,7 @@ class DispatchWorker(TickWorker):
         self._service = service
         self._settings = settings
         self._retention_deadline: float = 0.0
+        self._retention_deleted = 0
         self._network_unavailable = False
 
     def _on_started(self) -> None:
@@ -79,9 +81,12 @@ class DispatchWorker(TickWorker):
     async def _clear_ttl(self) -> None:
         if time.monotonic() <= self._retention_deadline:
             return
+        timeout = self._settings.retention_timeout
         try:
-            async with asyncio.timeout(self._settings.retention_timeout):
-                await self._service.delete_sent_older_than()
+            async with asyncio.timeout(timeout):
+                # Бюджет вдвое меньше таймаута: последняя порция успевает
+                # закончиться до него.
+                progress = await self._service.delete_sent_older_than(timeout / 2)
         except TimeoutError:
             self._log.error(
                 "Ретенция превысила таймаут, повтор через {}",
@@ -93,7 +98,23 @@ class DispatchWorker(TickWorker):
             self._log.error("Не удалось удалить отправленные пакеты: {}", e)
             self._set_retention_deadline(retry=True)
             return
-        self._log.info("Удалены отправленные пакеты, установлен новый дедлайн")
+        self._retention_deleted += progress.deleted
+        if not progress.finished:
+            # Старых пакетов много (накопились): продолжаем на следующем тике,
+            # каждый раз отдавая БД записи между порциями.
+            if not self._log_throttle.allows(RETENTION_LOG_KEY):
+                return
+            self._log.info(
+                "Очистка: удалено {} отправленных пакетов, продолжу на следующем тике",
+                self._retention_deleted,
+            )
+            return
+        self._log.info(
+            "Удалены отправленные пакеты: {}, установлен новый дедлайн",
+            self._retention_deleted,
+        )
+        self._retention_deleted = 0
+        self._log_throttle.clear(RETENTION_LOG_KEY)
         self._set_retention_deadline()
 
     def _set_retention_deadline(self, *, retry: bool = False) -> None:

@@ -53,6 +53,7 @@ def build_worker_manager(
         batch_size=app_settings.dispatch.batch_size,
         event_batch_size=app_settings.dispatch.event_batch_size,
         retention_ttl=app_settings.dispatch.retention_ttl,
+        retention_batch_size=app_settings.dispatch.retention_batch_size,
         mass_rejection_sample=app_settings.dispatch.mass_rejection_sample,
         quarantine_after_attempts=app_settings.dispatch.quarantine_after_attempts,
         isolation_budget=app_settings.dispatch.isolation_budget,

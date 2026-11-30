@@ -31,8 +31,11 @@ class TelemetryRepository(ABC):
         """Сервер отверг: +1 попытка, после порога убрать в карантин."""
 
     @abstractmethod
-    async def delete_sent_older_than(self, cutoff: datetime) -> int:
-        """Стереть уже отправленные старше даты. Неотправленные не трогать."""
+    async def delete_sent_older_than(
+        self, cutoff: datetime, limit: int | None = None
+    ) -> int:
+        """Стереть уже отправленные старше даты, не больше `limit` за раз (одна
+        короткая транзакция). Неотправленные не трогать. Вернуть число стёртых."""
 
     @abstractmethod
     async def get_pending_count(self) -> int:
