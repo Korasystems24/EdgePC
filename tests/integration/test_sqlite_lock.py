@@ -18,7 +18,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from loguru import logger
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.domain.entities.telemetry_packet import TelemetryPacket
 from src.domain.value_objects.beam import Beam
@@ -137,3 +139,28 @@ async def test_cancelled_retention_returns_connection_and_db_stays_writable(
         probe.execute("ROLLBACK")
     finally:
         probe.close()
+
+
+async def test_abandoned_operation_error_is_logged(client: SqliteClient) -> None:
+    """Ошибка операции, которую доделали в фоне после отмены вызывающего,
+    попадает в лог, а не теряется."""
+    messages: list[str] = []
+    sink_id = logger.add(lambda m: messages.append(str(m)), level="ERROR")
+    started = asyncio.Event()
+
+    async def work(_session: AsyncSession) -> None:
+        started.set()
+        await asyncio.sleep(0.2)
+        raise RuntimeError("сбой после отмены")
+
+    try:
+        caller = asyncio.create_task(client.run(work))
+        await started.wait()
+        caller.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await caller
+        await asyncio.sleep(0.5)
+    finally:
+        logger.remove(sink_id)
+
+    assert any("сбой после отмены" in m for m in messages), messages

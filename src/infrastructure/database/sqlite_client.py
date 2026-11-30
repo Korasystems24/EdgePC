@@ -5,9 +5,10 @@ from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from sqlite3 import Connection as SQLite3Connection
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from alembic.util.exc import CommandError
+from loguru import logger
 from sqlalchemy import event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
@@ -35,6 +36,22 @@ SQLITE_SYNCHRONOUS = "FULL"
 # Сколько ждать при закрытии клиента операции, которые доделываются в фоне после
 # отмены вызывающего: дольше busy_timeout они не висят.
 SQLITE_BACKGROUND_GRACE_S = SQLITE_BUSY_TIMEOUT_MS / 1000 + 5
+
+
+def _log_abandoned_result(task: asyncio.Task[Any]) -> None:
+    """Итог операции, которую доделали в фоне после отмены вызывающего.
+
+    Без этого ошибка такой операции терялась бы в «Task exception was never
+    retrieved», а успех — молча.
+    """
+    if task.cancelled():
+        logger.warning("Операция с БД после отмены вызывающего была отменена")
+        return
+    error = task.exception()
+    if error is not None:
+        logger.error("Операция с БД после отмены вызывающего упала: {}", error)
+    else:
+        logger.info("Операция с БД доделана в фоне после отмены вызывающего")
 
 
 class SqliteClient(DatabaseClient):
@@ -134,7 +151,12 @@ class SqliteClient(DatabaseClient):
         task: asyncio.Task[T] = asyncio.ensure_future(self._run_in_session(work))
         self._background.add(task)  # pyright: ignore[reportArgumentType]
         task.add_done_callback(self._background.discard)  # pyright: ignore[reportArgumentType]
-        return await asyncio.shield(task)
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            # Вызывающий ушёл; итог фоновой операции больше никто не прочтёт.
+            task.add_done_callback(_log_abandoned_result)
+            raise
 
     async def _run_in_session[T](
         self, work: Callable[[AsyncSession], Awaitable[T]]
