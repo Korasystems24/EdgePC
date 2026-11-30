@@ -23,6 +23,7 @@ dev = [
     "basedpyright>=1.32.1",
     "pytest>=8.4",
     "pytest-asyncio>=1.0",
+    "pytest-timeout>=2.3",
     "ruff>=0.16.3",
     "types-psutil>=7.2.2.20260518",
 ]
@@ -45,4 +46,7 @@ include = ["src", "main.py"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+timeout = 30
+# Зависший event loop (deadlock aiosqlite) сигналом не прервать — только потоком.
+timeout_method = "thread"
 pythonpath = ["."]
