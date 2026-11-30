@@ -28,10 +28,13 @@ class SqlAlchemyTelemetryRepository(TelemetryRepository):
     async def save(self, packet: TelemetryPacket) -> None:
         """Записать новый пакет."""
         model = telemetry_mapper.to_model(packet)
+
+        async def work(session: AsyncSession) -> None:
+            session.add(model)
+            await session.commit()
+
         with storage_error("Не удалось сохранить пакет телеметрии"):
-            async with self._db_client.session() as session:
-                session.add(model)
-                await session.commit()
+            await self._db_client.run(work)
 
     @staticmethod
     def _pending_filter() -> tuple[ColumnElement[bool], ColumnElement[bool]]:
@@ -49,14 +52,17 @@ class SqlAlchemyTelemetryRepository(TelemetryRepository):
             .order_by(TelemetryPacketModel.id)
             .limit(limit)
         )
+
+        async def work(session: AsyncSession) -> list[StoredPacket]:
+            return await read_pending(
+                session,
+                query,
+                build=self._to_stored_packet,
+                on_corrupt=partial(self._quarantine_corrupt, session),
+            )
+
         with storage_error("Не удалось получить ожидающие пакеты"):
-            async with self._db_client.session() as session:
-                return await read_pending(
-                    session,
-                    query,
-                    build=self._to_stored_packet,
-                    on_corrupt=partial(self._quarantine_corrupt, session),
-                )
+            return await self._db_client.run(work)
 
     @staticmethod
     def _to_stored_packet(model: TelemetryPacketModel) -> StoredPacket:
@@ -81,38 +87,47 @@ class SqlAlchemyTelemetryRepository(TelemetryRepository):
 
     async def get_pending_count(self) -> int:
         """Сколько ещё ждёт отправки."""
+
+        async def work(session: AsyncSession) -> int:
+            result = await session.execute(
+                select(func.count())
+                .select_from(TelemetryPacketModel)
+                .where(*self._pending_filter())
+            )
+            return result.scalar_one()
+
         with storage_error("Не удалось посчитать ожидающие пакеты"):
-            async with self._db_client.session() as session:
-                result = await session.execute(
-                    select(func.count())
-                    .select_from(TelemetryPacketModel)
-                    .where(*self._pending_filter())
-                )
-                return result.scalar_one()
+            return await self._db_client.run(work)
 
     async def get_quarantined_count(self) -> int:
         """Сколько лежит в карантине."""
+
+        async def work(session: AsyncSession) -> int:
+            result = await session.execute(
+                select(func.count())
+                .select_from(TelemetryPacketModel)
+                .where(TelemetryPacketModel.quarantined_at.is_not(None))
+            )
+            return result.scalar_one()
+
         with storage_error("Не удалось посчитать пакеты в карантине"):
-            async with self._db_client.session() as session:
-                result = await session.execute(
-                    select(func.count())
-                    .select_from(TelemetryPacketModel)
-                    .where(TelemetryPacketModel.quarantined_at.is_not(None))
-                )
-                return result.scalar_one()
+            return await self._db_client.run(work)
 
     async def set_sent(self, ids: list[int]) -> None:
         """Пометить: сервер принял."""
         if not ids:
             return
+
+        async def work(session: AsyncSession) -> None:
+            await session.execute(
+                update(TelemetryPacketModel)
+                .where(TelemetryPacketModel.id.in_(ids))
+                .values(sent_at=datetime.now(UTC))
+            )
+            await session.commit()
+
         with storage_error("Не удалось пометить пакеты отправленными"):
-            async with self._db_client.session() as session:
-                await session.execute(
-                    update(TelemetryPacketModel)
-                    .where(TelemetryPacketModel.id.in_(ids))
-                    .values(sent_at=datetime.now(UTC))
-                )
-                await session.commit()
+            await self._db_client.run(work)
 
     async def update_rejected(self, ids: list[int], quarantine_after: int) -> None:
         """Сервер отверг: +1 попытка, после порога убрать в карантин.
@@ -122,44 +137,47 @@ class SqlAlchemyTelemetryRepository(TelemetryRepository):
         """
         if not ids:
             return
-        with storage_error("Не удалось обработать отклонение пакетов"):
-            async with self._db_client.session() as session:
-                result = await session.execute(
-                    select(TelemetryPacketModel).where(
-                        TelemetryPacketModel.id.in_(ids)
-                    )
-                )
-                now = datetime.now(UTC)
 
-                for model in result.scalars().all():
-                    model.attempts += 1
-                    newly_quarantined = (
-                        model.attempts >= quarantine_after
-                        and model.quarantined_at is None
-                    )
-                    if newly_quarantined:
-                        model.quarantined_at = now
-                        session.add(
-                            event_mapper.to_model(
-                                EdgeEvent.packet_quarantined(
-                                    telemetry_packet_id=model.id,
-                                    telemetry_packet_event_id=model.event_id,
-                                    attempts=model.attempts,
-                                )
+        async def work(session: AsyncSession) -> None:
+            result = await session.execute(
+                select(TelemetryPacketModel).where(TelemetryPacketModel.id.in_(ids))
+            )
+            now = datetime.now(UTC)
+
+            for model in result.scalars().all():
+                model.attempts += 1
+                newly_quarantined = (
+                    model.attempts >= quarantine_after and model.quarantined_at is None
+                )
+                if newly_quarantined:
+                    model.quarantined_at = now
+                    session.add(
+                        event_mapper.to_model(
+                            EdgeEvent.packet_quarantined(
+                                telemetry_packet_id=model.id,
+                                telemetry_packet_event_id=model.event_id,
+                                attempts=model.attempts,
                             )
                         )
+                    )
 
-                await session.commit()
+            await session.commit()
+
+        with storage_error("Не удалось обработать отклонение пакетов"):
+            await self._db_client.run(work)
 
     async def delete_sent_older_than(self, cutoff: datetime) -> int:
         """Стереть уже отправленные старше даты."""
-        with storage_error("Не удалось удалить отправленные пакеты"):
-            async with self._db_client.session() as session:
-                result = await session.execute(
-                    delete(TelemetryPacketModel).where(
-                        TelemetryPacketModel.sent_at.is_not(None),
-                        TelemetryPacketModel.sent_at < cutoff,
-                    )
+
+        async def work(session: AsyncSession) -> int:
+            result = await session.execute(
+                delete(TelemetryPacketModel).where(
+                    TelemetryPacketModel.sent_at.is_not(None),
+                    TelemetryPacketModel.sent_at < cutoff,
                 )
-                await session.commit()
-                return cast(CursorResult[Any], result).rowcount
+            )
+            await session.commit()
+            return cast(CursorResult[Any], result).rowcount
+
+        with storage_error("Не удалось удалить отправленные пакеты"):
+            return await self._db_client.run(work)

@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 from loguru import logger
 from sqlalchemy import ColumnElement, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.domain.entities.edge_event import EdgeEvent
 from src.domain.ports.event_repository import EventRepository, StoredEvent
@@ -20,10 +21,13 @@ class SqlAlchemyEventRepository(EventRepository):
 
     async def save(self, event: EdgeEvent) -> None:
         model = event_mapper.to_model(event)
+
+        async def work(session: AsyncSession) -> None:
+            session.add(model)
+            await session.commit()
+
         with storage_errors("Не удалось сохранить событие"):
-            async with self._db_client.session() as session:
-                session.add(model)
-                await session.commit()
+            await self._db_client.run(work)
 
     async def get_pending(self, limit: int) -> list[StoredEvent]:
         query = (
@@ -32,14 +36,17 @@ class SqlAlchemyEventRepository(EventRepository):
             .order_by(EventOutboxModel.id)
             .limit(limit)
         )
+
+        async def work(session: AsyncSession) -> list[StoredEvent]:
+            return await read_pending(
+                session,
+                query,
+                build=self._to_stored_event,
+                on_corrupt=self._quarantine_corrupt,
+            )
+
         with storage_errors("Не удалось получить ожидающие события"):
-            async with self._db_client.session() as session:
-                return await read_pending(
-                    session,
-                    query,
-                    build=self._to_stored_event,
-                    on_corrupt=self._quarantine_corrupt,
-                )
+            return await self._db_client.run(work)
 
     @staticmethod
     def _to_stored_event(model: EventOutboxModel) -> StoredEvent:
@@ -61,11 +68,14 @@ class SqlAlchemyEventRepository(EventRepository):
     async def set_sent(self, ids: list[int]) -> None:
         if not ids:
             return
+
+        async def work(session: AsyncSession) -> None:
+            await session.execute(
+                update(EventOutboxModel)
+                .where(EventOutboxModel.id.in_(ids))
+                .values(sent_at=datetime.now(UTC))
+            )
+            await session.commit()
+
         with storage_errors("Не удалось пометить события отправленными"):
-            async with self._db_client.session() as session:
-                await session.execute(
-                    update(EventOutboxModel)
-                    .where(EventOutboxModel.id.in_(ids))
-                    .values(sent_at=datetime.now(UTC))
-                )
-                await session.commit()
+            await self._db_client.run(work)
