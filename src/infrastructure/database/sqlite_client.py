@@ -166,5 +166,13 @@ class SqliteClient(DatabaseClient):
 
     async def close(self) -> None:
         if self._background:
-            await asyncio.wait(set(self._background), timeout=SQLITE_BACKGROUND_GRACE_S)
+            _, pending = await asyncio.wait(
+                set(self._background), timeout=SQLITE_BACKGROUND_GRACE_S
+            )
+            if pending:
+                logger.error(
+                    "При закрытии БД не доделано фоновых операций: {} "
+                    "(отменятся при выходе; последние записи могли потеряться)",
+                    len(pending),
+                )
         await self.engine.dispose()

@@ -23,6 +23,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.domain.entities.telemetry_packet import TelemetryPacket
+from src.domain.exceptions import TelemetryStorageError
 from src.domain.value_objects.beam import Beam
 from src.infrastructure.database.repositories.telemetry_repository import (
     SqlAlchemyTelemetryRepository,
@@ -164,3 +165,60 @@ async def test_abandoned_operation_error_is_logged(client: SqliteClient) -> None
         logger.remove(sink_id)
 
     assert any("сбой после отмены" in m for m in messages), messages
+
+
+async def test_cancelled_caller_without_timeout_does_not_hang(
+    client: SqliteClient, foreign_writer: threading.Thread, db_path: Path
+) -> None:
+    """Отмена воркера watchdog'ом (без таймаута) посреди SQL, ждущего чужую
+    блокировку: вызывающий отпускается сразу, БД после этого пишется."""
+    repo = SqlAlchemyTelemetryRepository(client)
+    caller = asyncio.create_task(
+        repo.delete_sent_older_than(datetime.now(UTC) + timedelta(days=1))
+    )
+    await asyncio.sleep(0.5)  # SQL уже ждёт блокировку в потоке aiosqlite
+    started = time.monotonic()
+    caller.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await caller
+    assert time.monotonic() - started < GRACE_S, "отмена не отпустила вызывающего"
+
+    await asyncio.to_thread(foreign_writer.join, FOREIGN_HOLD_S + 5)
+    async with asyncio.timeout(10):
+        await repo.save(_packet())
+    assert client.engine.pool.checkedout() == 0, client.engine.pool.status()  # pyright: ignore[reportAttributeAccessIssue]
+
+
+async def test_lock_longer_than_busy_timeout_recovers(db_path: Path) -> None:
+    """Чужая блокировка дольше busy_timeout (5 с): операция честно получает
+    `database is locked`, а после освобождения БД всё снова пишется — без
+    зависаний и брошенных соединений (продовый симптом)."""
+    db = SqliteClient(url=f"sqlite+aiosqlite:///{db_path}")
+    await db.init_database()
+    repo = SqlAlchemyTelemetryRepository(db)
+    released = threading.Event()
+
+    def hold() -> None:
+        conn = sqlite3.connect(db_path, timeout=0, isolation_level=None)
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            released.wait(15)
+            conn.execute("COMMIT")
+        finally:
+            conn.close()
+
+    holder = threading.Thread(target=hold, daemon=True)
+    holder.start()
+    await asyncio.sleep(0.2)
+    try:
+        with pytest.raises(TelemetryStorageError, match="database is locked"):
+            async with asyncio.timeout(10):
+                await repo.save(_packet())
+    finally:
+        released.set()
+        await asyncio.to_thread(holder.join, 10)
+
+    async with asyncio.timeout(10):
+        await repo.save(_packet())
+    assert db.engine.pool.checkedout() == 0, db.engine.pool.status()  # pyright: ignore[reportAttributeAccessIssue]
+    await asyncio.wait_for(db.close(), 10)

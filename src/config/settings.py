@@ -131,6 +131,9 @@ class DispatchSettings(BaseModel):
     retention_ttl: timedelta = timedelta(days=7)
     retention_interval: timedelta = timedelta(hours=1)
     retention_timeout: float = Field(default=5.0, gt=0)
+    retention_retry: timedelta = timedelta(minutes=5)
+    """Пауза перед повтором очистки после таймаута или ошибки. Без неё каждый
+    тик ставил новую очистку в очередь за локом БД, пока та занята."""
     quarantine_after_attempts: int = 3
 
     mass_rejection_sample: int = 4

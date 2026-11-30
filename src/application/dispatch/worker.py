@@ -83,15 +83,23 @@ class DispatchWorker(TickWorker):
             async with asyncio.timeout(self._settings.retention_timeout):
                 await self._service.delete_sent_older_than()
         except TimeoutError:
-            self._log.error("Ретенция превысила таймаут")
+            self._log.error(
+                "Ретенция превысила таймаут, повтор через {}",
+                self._settings.retention_retry,
+            )
+            self._set_retention_deadline(retry=True)
             return
         except StorageError as e:
             self._log.error("Не удалось удалить отправленные пакеты: {}", e)
+            self._set_retention_deadline(retry=True)
             return
         self._log.info("Удалены отправленные пакеты, установлен новый дедлайн")
         self._set_retention_deadline()
 
-    def _set_retention_deadline(self) -> None:
-        self._retention_deadline = (
-            time.monotonic() + self._settings.retention_interval.total_seconds()
+    def _set_retention_deadline(self, *, retry: bool = False) -> None:
+        pause = (
+            self._settings.retention_retry
+            if retry
+            else self._settings.retention_interval
         )
+        self._retention_deadline = time.monotonic() + pause.total_seconds()
