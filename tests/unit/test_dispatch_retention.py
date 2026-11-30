@@ -53,3 +53,25 @@ async def test_failed_retention_waits_retry_pause(fail: bool) -> None:
         f"до повтора {left:.0f} с, ожидалось ~{retry:.0f} с"
     )
     assert DispatchSettings().retention_retry < timedelta(hours=1)
+
+
+class _FastRetention:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def delete_sent_older_than(self) -> int:
+        self.calls += 1
+        return 3
+
+
+async def test_successful_retention_keeps_hourly_interval() -> None:
+    service = _FastRetention()
+    worker = _worker(service)  # pyright: ignore[reportArgumentType]
+
+    await worker._clear_ttl()  # pyright: ignore[reportPrivateUsage]
+    await worker._clear_ttl()  # pyright: ignore[reportPrivateUsage]
+
+    assert service.calls == 1
+    left = worker._retention_deadline - time.monotonic()  # pyright: ignore[reportPrivateUsage]
+    hour = DispatchSettings().retention_interval.total_seconds()
+    assert hour - 5 < left <= hour, f"до следующей очистки {left:.0f} с, ожидался час"
