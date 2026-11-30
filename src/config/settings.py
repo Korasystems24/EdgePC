@@ -134,6 +134,10 @@ class DispatchSettings(BaseModel):
     retention_retry: timedelta = timedelta(minutes=5)
     """Пауза перед повтором очистки после таймаута или ошибки. Без неё каждый
     тик ставил новую очистку в очередь за локом БД, пока та занята."""
+    retention_batch_size: int = Field(default=500, gt=0)
+    """Сколько строк стирать одной транзакцией. Одна большая транзакция держала
+    лок БД минутами, и запись новых пакетов стояла (прод, 30.11.2026); между
+    порциями запись проходит."""
     quarantine_after_attempts: int = 3
 
     mass_rejection_sample: int = 4

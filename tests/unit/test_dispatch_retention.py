@@ -6,6 +6,7 @@ from datetime import timedelta
 
 import pytest
 
+from src.application.dispatch.service import RetentionProgress
 from src.application.dispatch.worker import DispatchWorker
 from src.config.settings import DispatchSettings
 from src.domain.exceptions import StorageError
@@ -16,15 +17,15 @@ class _SlowRetention:
         self.calls = 0
         self._fail = fail
 
-    async def delete_sent_older_than(self) -> int:
+    async def delete_sent_older_than(self, budget: float) -> RetentionProgress:
         self.calls += 1
         if self._fail:
             raise StorageError("database is locked")
         await asyncio.sleep(1)  # дольше retention_timeout
-        return 0
+        return RetentionProgress(0, finished=True)
 
 
-def _worker(service: _SlowRetention) -> DispatchWorker:
+def _worker(service: object) -> DispatchWorker:
     settings = DispatchSettings(retention_timeout=0.05)
     worker = DispatchWorker(
         name="dispatch",
@@ -59,14 +60,14 @@ class _FastRetention:
     def __init__(self) -> None:
         self.calls = 0
 
-    async def delete_sent_older_than(self) -> int:
+    async def delete_sent_older_than(self, budget: float) -> RetentionProgress:
         self.calls += 1
-        return 3
+        return RetentionProgress(3, finished=True)
 
 
 async def test_successful_retention_keeps_hourly_interval() -> None:
     service = _FastRetention()
-    worker = _worker(service)  # pyright: ignore[reportArgumentType]
+    worker = _worker(service)
 
     await worker._clear_ttl()  # pyright: ignore[reportPrivateUsage]
     await worker._clear_ttl()  # pyright: ignore[reportPrivateUsage]
@@ -75,3 +76,32 @@ async def test_successful_retention_keeps_hourly_interval() -> None:
     left = worker._retention_deadline - time.monotonic()  # pyright: ignore[reportPrivateUsage]
     hour = DispatchSettings().retention_interval.total_seconds()
     assert hour - 5 < left <= hour, f"до следующей очистки {left:.0f} с, ожидался час"
+
+
+class _Backlog:
+    """Старых пакетов больше, чем стирается за один бюджет."""
+
+    def __init__(self, rounds: int) -> None:
+        self.calls = 0
+        self._rounds = rounds
+
+    async def delete_sent_older_than(self, budget: float) -> RetentionProgress:
+        self.calls += 1
+        return RetentionProgress(500, finished=self.calls >= self._rounds)
+
+
+async def test_unfinished_retention_continues_next_tick_then_goes_hourly() -> None:
+    """Накопилось много: очистка продолжается на каждом тике (без паузы
+    повтора), а дочистив, уходит на часовой интервал."""
+    service = _Backlog(rounds=3)
+    worker = _worker(service)
+
+    for _ in range(3):
+        await worker._clear_ttl()  # pyright: ignore[reportPrivateUsage]
+    assert service.calls == 3, "недочищенная очистка не продолжилась на следующем тике"
+
+    await worker._clear_ttl()  # pyright: ignore[reportPrivateUsage]
+    assert service.calls == 3
+    left = worker._retention_deadline - time.monotonic()  # pyright: ignore[reportPrivateUsage]
+    hour = DispatchSettings().retention_interval.total_seconds()
+    assert hour - 5 < left <= hour

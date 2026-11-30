@@ -1,5 +1,7 @@
 import asyncio
+import time
 from datetime import UTC, datetime, timedelta
+from typing import NamedTuple
 
 from loguru import logger
 
@@ -14,6 +16,12 @@ from src.domain.exceptions import (
 from src.domain.ports.event_repository import EventRepository
 from src.domain.ports.network_gateway import NetworkGateway
 from src.domain.ports.telemetry_repository import TelemetryRepository
+
+
+class RetentionProgress(NamedTuple):
+    deleted: int
+    finished: bool
+    """False — время вышло, а старые пакеты ещё остались."""
 
 
 class DispatchService:
@@ -33,6 +41,7 @@ class DispatchService:
         batch_size: int,
         event_batch_size: int,
         retention_ttl: timedelta,
+        retention_batch_size: int,
         mass_rejection_sample: int,
         quarantine_after_attempts: int,
         isolation_budget: float,
@@ -45,6 +54,7 @@ class DispatchService:
         self._batch_size = batch_size
         self._event_batch_size = event_batch_size
         self._retention_ttl = retention_ttl
+        self._retention_batch_size = retention_batch_size
         self._events_timeout = events_timeout
         self._rejection = RejectionIsolator(
             repository,
@@ -60,9 +70,23 @@ class DispatchService:
         await self._send_events()
         return await self._send_telemetry()
 
-    async def delete_sent_older_than(self) -> int:
+    async def delete_sent_older_than(self, budget: float) -> RetentionProgress:
+        """Стирать отправленные старше TTL порциями, пока не кончатся или не
+        выйдет `budget` секунд. Каждая порция — своя транзакция: между ними лок
+        БД свободен и запись новых пакетов не ждёт."""
         cutoff = datetime.now(tz=UTC) - self._retention_ttl
-        return await self._repository.delete_sent_older_than(cutoff)
+        stop_at = time.monotonic() + budget
+        deleted = 0
+        while True:
+            batch = await self._repository.delete_sent_older_than(
+                cutoff, limit=self._retention_batch_size
+            )
+            deleted += batch
+            if batch < self._retention_batch_size:
+                return RetentionProgress(deleted, finished=True)
+            if time.monotonic() >= stop_at:
+                return RetentionProgress(deleted, finished=False)
+            await asyncio.sleep(0)  # пропустить вперёд ждущих лок БД
 
     async def _send_health(self) -> None:
         snapshot = self._health.current()

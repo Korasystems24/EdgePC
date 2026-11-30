@@ -166,16 +166,25 @@ class SqlAlchemyTelemetryRepository(TelemetryRepository):
         with storage_error("Не удалось обработать отклонение пакетов"):
             await self._db_client.run(work)
 
-    async def delete_sent_older_than(self, cutoff: datetime) -> int:
-        """Стереть уже отправленные старше даты."""
+    async def delete_sent_older_than(
+        self, cutoff: datetime, limit: int | None = None
+    ) -> int:
+        """Стереть уже отправленные старше даты, не больше `limit` строк."""
+        old_sent = (
+            TelemetryPacketModel.sent_at.is_not(None),
+            TelemetryPacketModel.sent_at < cutoff,
+        )
+        if limit is None:
+            statement = delete(TelemetryPacketModel).where(*old_sent)
+        else:
+            # У SQLite DELETE ... LIMIT по умолчанию не собран — порция через id.
+            ids = select(TelemetryPacketModel.id).where(*old_sent).limit(limit)
+            statement = delete(TelemetryPacketModel).where(
+                TelemetryPacketModel.id.in_(ids)
+            )
 
         async def work(session: AsyncSession) -> int:
-            result = await session.execute(
-                delete(TelemetryPacketModel).where(
-                    TelemetryPacketModel.sent_at.is_not(None),
-                    TelemetryPacketModel.sent_at < cutoff,
-                )
-            )
+            result = await session.execute(statement)
             await session.commit()
             return cast(CursorResult[Any], result).rowcount
 
