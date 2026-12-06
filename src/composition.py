@@ -4,6 +4,7 @@ import asyncio
 
 from src.application.dispatch.service import DispatchService
 from src.application.dispatch.worker import DispatchWorker
+from src.application.geometry_store import GeometryStore
 from src.application.guard import EventLoopGuard
 from src.application.health_store import HealthStore
 from src.application.ingestion.service import IngestionService
@@ -29,10 +30,12 @@ def build_worker_manager(
     event_repository: EventRepository,
     storage_monitor: StorageMonitor,
     health_store: HealthStore,
+    geometry_store: GeometryStore,
 ) -> WorkerManager:
     ingestion_service = IngestionService(
         radar_adapter=radar_adapter,
         repository=telemetry_repository,
+        geometry_store=geometry_store,
     )
 
     def ingestion_factory() -> IngestionWorker:
@@ -58,6 +61,7 @@ def build_worker_manager(
         quarantine_after_attempts=app_settings.dispatch.quarantine_after_attempts,
         isolation_budget=app_settings.dispatch.isolation_budget,
         events_timeout=app_settings.dispatch.events_send_timeout,
+        geometry=geometry_store,
     )
 
     def dispatch_factory() -> DispatchWorker:

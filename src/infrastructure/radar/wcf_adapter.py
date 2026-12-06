@@ -1,12 +1,15 @@
 import asyncio
+import time
 from concurrent.futures import CancelledError as FuturesCancelledError
 from concurrent.futures import Future, ThreadPoolExecutor
 
+from loguru import logger
 from pydantic_core import ValidationError
 from requests import RequestException
 from zeep.exceptions import Error as ZeepError
 
 from src.domain.entities.telemetry_packet import TelemetryPacket
+from src.domain.entities.vessel_geometry import VesselGeometry
 from src.domain.exceptions import (
     RadarDataInvalid,
     RadarSourceError,
@@ -15,6 +18,7 @@ from src.domain.exceptions import (
     RadarSourceUnavailable,
 )
 from src.domain.ports.radar_adapter import RadarAdapter
+from src.domain.ports.sensor_position_source import SensorPositionSource
 from src.infrastructure.radar.wcf.dto import WCFDataDTO, WCFVesselDTO
 from src.infrastructure.radar.wcf.exceptions import (
     ClientNotInitialized,
@@ -22,19 +26,34 @@ from src.infrastructure.radar.wcf.exceptions import (
     RadarSelectionError,
     ValueRadarError,
 )
+from src.infrastructure.radar.wcf.geometry_dto import WCFGeometryDTO
 from src.infrastructure.radar.wcf.mapping.vessel_mapper import RadarMapper
 from src.infrastructure.radar.wcf.selector import WCFResourceSelector
 from src.infrastructure.radar.wcf.wcf_client import WCFClient
 
+GEOMETRY_WARN_INTERVAL_S = 600.0
+
 
 class WCFRadarAdapter(RadarAdapter):
-    def __init__(self, client: WCFClient, mapper: RadarMapper) -> None:
+    def __init__(
+        self,
+        client: WCFClient,
+        mapper: RadarMapper,
+        srp_source: SensorPositionSource | None = None,
+    ) -> None:
         self._client = client
         self._mapper = mapper
+        self._srp_source = srp_source
         self._park_name: str | None = None
         self._vessel_name: str | None = None
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="wcf")
         self._in_flight: Future[TelemetryPacket] | None = None
+        self._latest_geometry: VesselGeometry | None = None
+        # Свой простой троттлинг: infrastructure не импортирует application (ADR 0001).
+        self._geometry_warned_at: dict[str, float] = {}
+
+    def latest_geometry(self) -> VesselGeometry | None:
+        return self._latest_geometry
 
     def raise_if_hung(self) -> None:
         if self._in_flight is not None and not self._in_flight.done():
@@ -58,12 +77,37 @@ class WCFRadarAdapter(RadarAdapter):
         assert self._vessel_name is not None
 
         raw_vessel = self._client.get_vessel(self._park_name, self._vessel_name)
+        self._read_geometry(raw_vessel)
         vessel = WCFVesselDTO.from_zeep(raw_vessel)
 
         raw_data = self._client.get_data()
         tank_data = WCFDataDTO.from_raw(raw_data)
 
         return self._mapper.to_entity(vessel, tank_data)
+
+    def _read_geometry(self, raw_vessel: object) -> None:
+        """Геометрия — необязательное дополнение к телеметрии: любой сбой гасим
+        здесь, чтобы пакет всё равно ушёл."""
+        try:
+            if self._srp_source is None:
+                self._latest_geometry = None
+                return
+            srp = self._srp_source.read()
+            if srp is None:
+                self._latest_geometry = None
+                return
+            self._latest_geometry = WCFGeometryDTO.from_zeep(raw_vessel).to_entity(srp)
+        except Exception as exc:
+            text = f"{type(exc).__name__}: {exc}"
+            now = time.monotonic()
+            last = self._geometry_warned_at.get(text)
+            if last is None or now - last >= GEOMETRY_WARN_INTERVAL_S:
+                self._geometry_warned_at[text] = now
+                logger.warning(
+                    "Геометрия MBR не разобрана, телеметрия идёт без неё: {}",
+                    text,
+                )
+            self._latest_geometry = None
 
     async def read_packet(self) -> TelemetryPacket:
         try:

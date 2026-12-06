@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 from src.domain.entities.edge_event import EdgeEvent
 from src.domain.entities.health_snapshot import HealthSnapshot
 from src.domain.entities.telemetry_packet import TelemetryPacket
+from src.domain.entities.vessel_geometry import VesselGeometry
 
 
 class NetworkGateway(ABC):
@@ -17,6 +18,9 @@ class NetworkGateway(ABC):
 
     @abstractmethod
     async def send_health(self, snapshot: HealthSnapshot) -> None: ...
+
+    @abstractmethod
+    async def send_geometry(self, geometry: VesselGeometry) -> None: ...
 
     async def close(self) -> None:
         return None

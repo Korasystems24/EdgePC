@@ -3,6 +3,7 @@ from contextlib import AsyncExitStack
 
 from loguru import logger
 
+from src.application.geometry_store import GeometryStore
 from src.application.health_store import HealthStore
 from src.composition import (
     build_event_loop_guard,
@@ -75,6 +76,7 @@ async def bootstrap_application(app_settings: Settings) -> None:
                 app_settings.radar_source,
                 wcf=app_settings.wcf,
                 mock=app_settings.mock_radar,
+                mbr=app_settings.mbr,
             )
             resources.push_async_callback(
                 closing, "WCF executor", radar_adapter.close
@@ -89,6 +91,7 @@ async def bootstrap_application(app_settings: Settings) -> None:
             event_repository = SqlAlchemyEventRepository(db_client)
             storage_monitor = FilesystemStorageMonitor(path=app_settings.db.dir)
             health_store = HealthStore()
+            geometry_store = GeometryStore()
             host_metrics = PsutilHostMetrics(app_settings.db.dir)
 
             manager = build_worker_manager(
@@ -99,6 +102,7 @@ async def bootstrap_application(app_settings: Settings) -> None:
                 event_repository=event_repository,
                 storage_monitor=storage_monitor,
                 health_store=health_store,
+                geometry_store=geometry_store,
             )
             manager.start_all()
             await asyncio.sleep(0)

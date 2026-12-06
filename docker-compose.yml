@@ -13,8 +13,11 @@ services:
       TZ: Asia/Krasnoyarsk
       # Заводской WSDL держит XSD/SOAP на localhost — это хост Windows.
       WCF__LOOPBACK_ALIAS: host.docker.internal
+      # Настройки MBR только читаются: источник SRP (WCF отдаёт SensorPosition = 0).
+      MBR__SETTINGS_PATH: /mbr-configs/VesselSettings_tank.xml
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data:/app/data
       - ./logs:/app/logs
+      - "${MBR_CONFIGS_DIR:-C:/Users/Public/LIMACO/MBR/configs}:/mbr-configs:ro"

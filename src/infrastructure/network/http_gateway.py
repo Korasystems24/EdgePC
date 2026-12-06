@@ -16,6 +16,7 @@ from src.config.settings import HttpTransportSettings
 from src.domain.entities.edge_event import EdgeEvent
 from src.domain.entities.health_snapshot import HealthSnapshot
 from src.domain.entities.telemetry_packet import TelemetryPacket
+from src.domain.entities.vessel_geometry import VesselGeometry
 from src.domain.exceptions import (
     DispatchMisconfigured,
     DispatchRejected,
@@ -26,6 +27,7 @@ from src.domain.ports.network_gateway import NetworkGateway
 TELEMETRY_PATH = "telemetry"
 EVENTS_PATH = "events"
 HEALTH_PATH = "health"
+GEOMETRY_PATH = "geometry"
 
 MAX_ERROR_BODY_CHARS = 300
 
@@ -83,6 +85,16 @@ class HttpGateway(NetworkGateway):
             {
                 "bunker_id": self._bunker_id,
                 **snapshot.model_dump(mode="json"),
+            },
+        )
+
+    async def send_geometry(self, geometry: VesselGeometry) -> None:
+        """Без ретраев: следующий тик диспетчера повторит сам."""
+        await self._post_json(
+            GEOMETRY_PATH,
+            {
+                "bunker_id": self._bunker_id,
+                **geometry.model_dump(mode="json"),
             },
         )
 

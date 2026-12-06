@@ -1,5 +1,6 @@
 from loguru import logger
 
+from src.application.geometry_store import GeometryStore
 from src.domain.entities.telemetry_packet import TelemetryPacket
 from src.domain.ports.radar_adapter import RadarAdapter
 from src.domain.ports.telemetry_repository import TelemetryRepository
@@ -10,9 +11,11 @@ class IngestionService:
         self,
         radar_adapter: RadarAdapter,
         repository: TelemetryRepository,
+        geometry_store: GeometryStore | None = None,
     ) -> None:
         self._radar_adapter = radar_adapter
         self._repository = repository
+        self._geometry_store = geometry_store
         self._log = logger.bind(name="ingestion")
 
     def raise_if_hung(self) -> None:
@@ -27,4 +30,7 @@ class IngestionService:
             packet.mass,
             len(packet.beams),
         )
+        geometry = self._radar_adapter.latest_geometry()
+        if geometry is not None and self._geometry_store is not None:
+            self._geometry_store.put(geometry)
         return packet

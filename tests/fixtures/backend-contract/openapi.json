@@ -1,0 +1,1922 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bunker Backend",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "ops"
+        ],
+        "summary": "Healthz",
+        "description": "Liveness самого процесса API; к БД не ходит (это не /api/v1/health).",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthzResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "ops"
+        ],
+        "summary": "Readyz",
+        "description": "Readiness: процесс жив и БД отвечает.",
+        "operationId": "readyz_readyz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthzResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry": {
+      "post": {
+        "tags": [
+          "ingest"
+        ],
+        "summary": "Post Telemetry",
+        "operationId": "post_telemetry_api_v1_telemetry_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "post": {
+        "tags": [
+          "ingest"
+        ],
+        "summary": "Post Events",
+        "operationId": "post_events_api_v1_events_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "post": {
+        "tags": [
+          "ingest"
+        ],
+        "summary": "Post Health",
+        "operationId": "post_health_api_v1_health_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HealthRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "query"
+        ],
+        "summary": "Get Edge Health",
+        "operationId": "get_edge_health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeHealthOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geometry": {
+      "post": {
+        "tags": [
+          "ingest"
+        ],
+        "summary": "Post Geometry",
+        "operationId": "post_geometry_api_v1_geometry_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeometryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeometryAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bunkers": {
+      "get": {
+        "tags": [
+          "query"
+        ],
+        "summary": "List Bunkers",
+        "operationId": "list_bunkers_api_v1_bunkers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BunkerOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Bunkers Api V1 Bunkers Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bunkers/{bunker_id}/geometry": {
+      "get": {
+        "tags": [
+          "query"
+        ],
+        "summary": "Get Geometry",
+        "operationId": "get_geometry_api_v1_bunkers__bunker_id__geometry_get",
+        "parameters": [
+          {
+            "name": "bunker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bunker Id"
+            }
+          },
+          {
+            "name": "if-none-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bunkers/{bunker_id}/measurements/latest": {
+      "get": {
+        "tags": [
+          "query"
+        ],
+        "summary": "Get Latest Measurement",
+        "operationId": "get_latest_measurement_api_v1_bunkers__bunker_id__measurements_latest_get",
+        "parameters": [
+          {
+            "name": "bunker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bunker Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestMeasurementOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bunkers/{bunker_id}/measurements": {
+      "get": {
+        "tags": [
+          "query"
+        ],
+        "summary": "List Measurements",
+        "description": "Список без beams: 500 записей × 64 луча — путь к лагам фронта (риск 7.1).",
+        "operationId": "list_measurements_api_v1_bunkers__bunker_id__measurements_get",
+        "parameters": [
+          {
+            "name": "bunker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bunker Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasurementsPageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bunkers/{bunker_id}/stats": {
+      "get": {
+        "tags": [
+          "query"
+        ],
+        "summary": "Get Stats",
+        "operationId": "get_stats_api_v1_bunkers__bunker_id__stats_get",
+        "parameters": [
+          {
+            "name": "bunker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bunker Id"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string",
+              "default": "day",
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bunkers/{bunker_id}/buildup": {
+      "get": {
+        "tags": [
+          "query"
+        ],
+        "summary": "Get Buildup",
+        "operationId": "get_buildup_api_v1_bunkers__bunker_id__buildup_get",
+        "parameters": [
+          {
+            "name": "bunker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bunker Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildupOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AxisZoneOut": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "title": "Axis"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "deviation_m": {
+            "type": "number",
+            "title": "Deviation M"
+          },
+          "affected_positions": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Affected Positions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "axis",
+          "severity",
+          "score",
+          "deviation_m"
+        ],
+        "title": "AxisZoneOut"
+      },
+      "BeamIn": {
+        "properties": {
+          "height": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "raw_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Status"
+          },
+          "status": {
+            "items": {
+              "$ref": "#/components/schemas/BeamStatus"
+            },
+            "type": "array",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "height",
+          "raw_status",
+          "status"
+        ],
+        "title": "BeamIn"
+      },
+      "BeamReadingOut": {
+        "properties": {
+          "beam_name": {
+            "type": "string",
+            "title": "Beam Name"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "beam_name"
+        ],
+        "title": "BeamReadingOut"
+      },
+      "BeamStatus": {
+        "type": "string",
+        "enum": [
+          "Fault",
+          "LengthSimulated",
+          "HeightSimulated",
+          "TooLong",
+          "Unknown",
+          "TooShort",
+          "NotUsed",
+          "Disabled",
+          "OutOfPattern",
+          "DistanceNotUpdating",
+          "WeakSignal",
+          "OutOfReposeAngle",
+          "TopOutOfReposeAngle"
+        ],
+        "title": "BeamStatus"
+      },
+      "BuildupOut": {
+        "properties": {
+          "bunker_id": {
+            "type": "string",
+            "title": "Bunker Id"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "threshold_m": {
+            "type": "number",
+            "title": "Threshold M"
+          },
+          "algorithm_version": {
+            "type": "string",
+            "title": "Algorithm Version"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/AxisZoneOut"
+            },
+            "type": "array",
+            "title": "Zones"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bunker_id",
+          "ts",
+          "threshold_m",
+          "algorithm_version",
+          "zones"
+        ],
+        "title": "BuildupOut"
+      },
+      "BunkerOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "online": {
+            "type": "boolean",
+            "title": "Online"
+          },
+          "geometry_id": {
+            "type": "string",
+            "title": "Geometry Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "online",
+          "geometry_id"
+        ],
+        "title": "BunkerOut"
+      },
+      "EdgeHealthOut": {
+        "properties": {
+          "edge_pcs": {
+            "items": {
+              "$ref": "#/components/schemas/EdgePcOut"
+            },
+            "type": "array",
+            "title": "Edge Pcs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "edge_pcs"
+        ],
+        "title": "EdgeHealthOut"
+      },
+      "EdgePcOut": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "online": {
+            "type": "boolean",
+            "title": "Online"
+          },
+          "last_pulse": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Pulse"
+          },
+          "cpu": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpu"
+          },
+          "ram": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ram"
+          },
+          "disk": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disk"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "online"
+        ],
+        "title": "EdgePcOut"
+      },
+      "EventIn": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "radar_down",
+              "radar_recovered",
+              "packet_quarantined",
+              "worker_restarted",
+              "fatal_error"
+            ],
+            "title": "Type"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RadarDownIn"
+              },
+              {
+                "$ref": "#/components/schemas/RadarRecoveredIn"
+              },
+              {
+                "$ref": "#/components/schemas/PacketQuarantinedIn"
+              },
+              {
+                "$ref": "#/components/schemas/WorkerRestartedIn"
+              },
+              {
+                "$ref": "#/components/schemas/WorkerFatalIn"
+              }
+            ],
+            "title": "Payload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "title": "EventIn"
+      },
+      "EventsRequest": {
+        "properties": {
+          "bunker_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Bunker Id"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bunker_id",
+          "events"
+        ],
+        "title": "EventsRequest"
+      },
+      "FatalErrorIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "restartable": {
+            "type": "boolean",
+            "title": "Restartable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "restartable"
+        ],
+        "title": "FatalErrorIn"
+      },
+      "GeometryAccepted": {
+        "properties": {
+          "changed": {
+            "type": "boolean",
+            "title": "Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "changed"
+        ],
+        "title": "GeometryAccepted"
+      },
+      "GeometryRequest": {
+        "properties": {
+          "bunker_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Bunker Id"
+          },
+          "vessel_type": {
+            "type": "string",
+            "const": "Rectangular",
+            "title": "Vessel Type"
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/MbrDimensionsIn"
+          },
+          "sensor": {
+            "$ref": "#/components/schemas/MbrSensorIn"
+          },
+          "beams": {
+            "items": {
+              "$ref": "#/components/schemas/MbrBeamIn"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 64,
+            "title": "Beams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bunker_id",
+          "vessel_type",
+          "dimensions",
+          "sensor",
+          "beams"
+        ],
+        "title": "GeometryRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthAccepted": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "ok"
+          }
+        },
+        "type": "object",
+        "title": "HealthAccepted"
+      },
+      "HealthRequest": {
+        "properties": {
+          "bunker_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Bunker Id"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "workers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/WorkerHealthIn"
+            },
+            "type": "object",
+            "title": "Workers"
+          },
+          "pending_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pending Count"
+          },
+          "quarantined_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Quarantined Count"
+          },
+          "free_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Free Bytes"
+          },
+          "storage_paused": {
+            "type": "boolean",
+            "title": "Storage Paused"
+          },
+          "cpu_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Cpu Percent"
+          },
+          "memory_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Memory Percent"
+          },
+          "disk_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Disk Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bunker_id",
+          "ts",
+          "workers",
+          "pending_count",
+          "quarantined_count",
+          "free_bytes",
+          "storage_paused",
+          "cpu_percent",
+          "memory_percent",
+          "disk_percent"
+        ],
+        "title": "HealthRequest",
+        "description": "Тело POST /health: снимок узла + bunker_id рядом с ним.\n\nEdgePC не шлёт node_id; backend хранит bunker_id как непрозрачную\nидентичность узла, не разбирая его формат."
+      },
+      "HealthzResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "ok"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "HealthzResponse",
+        "description": "Ответ ``GET /healthz`` — liveness самого API.\n\nНе путать с бизнесовым ``GET /api/v1/health`` про состояние edge-узлов."
+      },
+      "IngestAccepted": {
+        "properties": {
+          "received": {
+            "type": "integer",
+            "title": "Received"
+          },
+          "inserted": {
+            "type": "integer",
+            "title": "Inserted"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "received",
+          "inserted",
+          "duplicates"
+        ],
+        "title": "IngestAccepted"
+      },
+      "LatestMeasurementOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "avg_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Level"
+          },
+          "min_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Level"
+          },
+          "max_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Level"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          },
+          "mass": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass"
+          },
+          "beams": {
+            "items": {
+              "$ref": "#/components/schemas/BeamReadingOut"
+            },
+            "type": "array",
+            "title": "Beams"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ts",
+          "beams"
+        ],
+        "title": "LatestMeasurementOut",
+        "description": "Детальное представление /latest: измерение вместе с 64 лучами."
+      },
+      "MbrBeamIn": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "maximum": 64.0,
+            "minimum": 1.0,
+            "title": "Index"
+          },
+          "alfa": {
+            "type": "number",
+            "title": "Alfa"
+          },
+          "beta": {
+            "type": "number",
+            "title": "Beta"
+          },
+          "min_height": {
+            "type": "number",
+            "title": "Min Height"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "alfa",
+          "beta",
+          "min_height"
+        ],
+        "title": "MbrBeamIn"
+      },
+      "MbrDimensionsIn": {
+        "properties": {
+          "bottom_height": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Bottom Height"
+          },
+          "middle_height": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Middle Height"
+          },
+          "top_height": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Top Height"
+          },
+          "bottom_x": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Bottom X"
+          },
+          "bottom_y": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Bottom Y"
+          },
+          "middle_x": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Middle X"
+          },
+          "middle_y": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Middle Y"
+          },
+          "top_x": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Top X"
+          },
+          "top_y": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Top Y"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bottom_height",
+          "middle_height",
+          "top_height",
+          "bottom_x",
+          "bottom_y",
+          "middle_x",
+          "middle_y",
+          "top_x",
+          "top_y"
+        ],
+        "title": "MbrDimensionsIn",
+        "description": "Размеры сосуда в трёх сечениях: низ, середина, верх (метры)."
+      },
+      "MbrPointIn": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "MbrPointIn"
+      },
+      "MbrSensorIn": {
+        "properties": {
+          "alfa": {
+            "type": "number",
+            "title": "Alfa"
+          },
+          "beta": {
+            "type": "number",
+            "title": "Beta"
+          },
+          "gamma": {
+            "type": "number",
+            "title": "Gamma"
+          },
+          "srp": {
+            "$ref": "#/components/schemas/MbrPointIn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alfa",
+          "beta",
+          "gamma",
+          "srp"
+        ],
+        "title": "MbrSensorIn"
+      },
+      "MeasurementOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "avg_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Level"
+          },
+          "min_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Level"
+          },
+          "max_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Level"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          },
+          "mass": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ts"
+        ],
+        "title": "MeasurementOut",
+        "description": "Списочное представление: beams не отдаётся вовсе (риск лагов фронта)."
+      },
+      "MeasurementsPageOut": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MeasurementOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "MeasurementsPageOut"
+      },
+      "PacketQuarantinedIn": {
+        "properties": {
+          "telemetry_packet_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Telemetry Packet Id"
+          },
+          "telemetry_packet_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Telemetry Packet Event Id"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Attempts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "telemetry_packet_id",
+          "telemetry_packet_event_id",
+          "attempts"
+        ],
+        "title": "PacketQuarantinedIn"
+      },
+      "RadarDownIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "RadarDownIn"
+      },
+      "RadarRecoveredIn": {
+        "properties": {
+          "downtime_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Downtime Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "downtime_seconds"
+        ],
+        "title": "RadarRecoveredIn"
+      },
+      "SeriesPointOut": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "avg_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Level"
+          },
+          "min_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Level"
+          },
+          "max_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Level"
+          },
+          "mass": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts"
+        ],
+        "title": "SeriesPointOut"
+      },
+      "StatsOut": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "min_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Level"
+          },
+          "max_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Level"
+          },
+          "avg_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Level"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesPointOut"
+            },
+            "type": "array",
+            "title": "Series"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "series"
+        ],
+        "title": "StatsOut"
+      },
+      "TelemetryPacketIn": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "avg_level": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Level"
+          },
+          "mass": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          },
+          "beams": {
+            "items": {
+              "$ref": "#/components/schemas/BeamIn"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 64,
+            "title": "Beams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ts",
+          "beams"
+        ],
+        "title": "TelemetryPacketIn"
+      },
+      "TelemetryRequest": {
+        "properties": {
+          "bunker_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Bunker Id"
+          },
+          "packets": {
+            "items": {
+              "$ref": "#/components/schemas/TelemetryPacketIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Packets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bunker_id",
+          "packets"
+        ],
+        "title": "TelemetryRequest",
+        "description": "Пакеты как шлёт EdgePC: avg_level и Beam.height — метры."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WorkerFatalIn": {
+        "properties": {
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "restartable": {
+            "type": "boolean",
+            "title": "Restartable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "worker",
+          "reason",
+          "restartable"
+        ],
+        "title": "WorkerFatalIn"
+      },
+      "WorkerHealthIn": {
+        "properties": {
+          "alive": {
+            "type": "boolean",
+            "title": "Alive"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "last_error_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error At"
+          },
+          "fatal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FatalErrorIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alive"
+        ],
+        "title": "WorkerHealthIn"
+      },
+      "WorkerRestartedIn": {
+        "properties": {
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "worker"
+        ],
+        "title": "WorkerRestartedIn"
+      }
+    }
+  }
+}

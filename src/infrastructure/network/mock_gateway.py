@@ -6,6 +6,7 @@ from loguru import logger
 from src.domain.entities.edge_event import EdgeEvent
 from src.domain.entities.health_snapshot import HealthSnapshot
 from src.domain.entities.telemetry_packet import TelemetryPacket
+from src.domain.entities.vessel_geometry import VesselGeometry
 from src.domain.exceptions import NetworkUnavailable
 from src.domain.ports.network_gateway import NetworkGateway
 
@@ -37,6 +38,14 @@ class MockNetworkGateway(NetworkGateway):
             "Mock: 'отправлен' health ts={} pending={}",
             snapshot.ts,
             snapshot.pending_count,
+        )
+
+    async def send_geometry(self, geometry: VesselGeometry) -> None:
+        await self._simulate()
+        logger.info(
+            "Mock: 'отправлена' геометрия vessel_type={} beams={}",
+            geometry.vessel_type,
+            len(geometry.beams),
         )
 
     async def _simulate(self) -> None:

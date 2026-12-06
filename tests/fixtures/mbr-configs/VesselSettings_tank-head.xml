@@ -1,0 +1,88 @@
+<RectangularTankSettings Name="tank" ConfigVersion="8">
+  <IsEnabled p2:nil="true" xmlns:p2="http://www.w3.org/2001/XMLSchema-instance" />
+  <ProductTexture>Product Texture 3</ProductTexture>
+  <MinHeightFromSensorEnable>false</MinHeightFromSensorEnable>
+  <ShowLimits>false</ShowLimits>
+  <ShowOutofRangeMsg>false</ShowOutofRangeMsg>
+  <VoidBaseHeight>0</VoidBaseHeight>
+  <ProductName TimeStamp="0001-01-01T00:00:00" ValueSourceMachine="Unknown" UserName="Unknown">Unknown</ProductName>
+  <ProductDensity TimeStamp="0001-01-01T00:00:01" ValueSourceMachine="Unknown" UserName="Unknown">0.9</ProductDensity>
+  <MaximumLengthShortener>0</MaximumLengthShortener>
+  <LimitBeamEndPoint>ByOffset</LimitBeamEndPoint>
+  <BorderOffset>1</BorderOffset>
+  <SurfaceSettings>
+    <MinDeltaZforSurfaceColouring>0.01</MinDeltaZforSurfaceColouring>
+    <AddCenterPointEnable>false</AddCenterPointEnable>
+    <AddDeadZonePointsEnable>false</AddDeadZonePointsEnable>
+    <MinRadiusPointsCount>20</MinRadiusPointsCount>
+    <MinT2>0</MinT2>
+    <MaxT2>1.697056274847714</MaxT2>
+    <MinMinDistance>0.016970562748477139</MinMinDistance>
+    <MaxMinDistance>0.848528137423857</MaxMinDistance>
+    <MinDistance>0.16970562748477142</MinDistance>
+    <PointsForWeightingCountMax>6</PointsForWeightingCountMax>
+    <WallPointsToAdd>0</WallPointsToAdd>
+    <PointsForWallPointsWeighting>4</PointsForWallPointsWeighting>
+    <Tension>0.1</Tension>
+    <InterpolationOffset>0</InterpolationOffset>
+    <MaxAngleBetweenControlPoints>5</MaxAngleBetweenControlPoints>
+    <InsertInterpolatedPoints>true</InsertInterpolatedPoints>
+    <InsertInterpolatedPoints2>true</InsertInterpolatedPoints2>
+    <Filter>
+      <FilterMin>1</FilterMin>
+      <DeltaZMin>1</DeltaZMin>
+      <FilterMax>1</FilterMax>
+      <DeltaZMax>12</DeltaZMax>
+    </Filter>
+    <ProtectingDistance>0</ProtectingDistance>
+    <AngleOfRepose Min="0" Max="85">40</AngleOfRepose>
+    <FillProductSides>false</FillProductSides>
+    <UseBeamOnWall>false</UseBeamOnWall>
+    <SigmaSurface>0.12094863136295272</SigmaSurface>
+    <SigmaWall>0.12094863136295272</SigmaWall>
+    <SigmaDog1>0.16875</SigmaDog1>
+    <SigmaDog2>0.11</SigmaDog2>
+    <MaxOffset>0.4</MaxOffset>
+    <DropPointsPercent>0</DropPointsPercent>
+    <MaxTriangleEdge>0.4576</MaxTriangleEdge>
+    <DiscardPointsByAngleOfRepose>false</DiscardPointsByAngleOfRepose>
+    <DiscardPointsWithPointsInLowerReposeCone>false</DiscardPointsWithPointsInLowerReposeCone>
+    <ProductColoringByAbsoluteLevel>false</ProductColoringByAbsoluteLevel>
+  </SurfaceSettings>
+  <T1>18</T1>
+  <T2>18</T2>
+  <CameraSettings>
+    <CameraFieldOfView>60</CameraFieldOfView>
+    <CameraWidth>10.267420349434737</CameraWidth>
+    <Target>
+      <X>0</X>
+      <Y>0</Y>
+      <Z>1.7</Z>
+    </Target>
+    <CameraType>Perspective</CameraType>
+    <Theta>1.3107963267948965</Theta>
+    <Gamma>-2.8811944901923447</Gamma>
+    <R>10.267420349434738</R>
+  </CameraSettings>
+  <HorizontalExt>2</HorizontalExt>
+  <VerticalExt>0.3</VerticalExt>
+  <ShowVessel>true</ShowVessel>
+  <ShowAxisArrows>true</ShowAxisArrows>
+  <MassFromOpc>false</MassFromOpc>
+  <DensityFromOpc>true</DensityFromOpc>
+  <ShowDeltaValues>false</ShowDeltaValues>
+  <ShowSurfaceInclination>false</ShowSurfaceInclination>
+  <UseBeamNearestToAveragePointAsCenterBeam>false</UseBeamNearestToAveragePointAsCenterBeam>
+  <NewCollect>true</NewCollect>
+  <AverageLevelByVolume>false</AverageLevelByVolume>
+  <SensorsSettings>
+    <SensorSettings Name="UMB01">
+      <SensorType>MultiBeam64</SensorType>
+      <SRP>
+        <X>1.2</X>
+        <Y>-1.19712</Y>
+        <Z>3.2</Z>
+      </SRP>
+    </SensorSettings>
+  </SensorsSettings>
+</RectangularTankSettings>

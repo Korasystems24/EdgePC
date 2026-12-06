@@ -55,6 +55,16 @@ class WcfSettings(BaseModel):
         return self
 
 
+class MbrSettings(BaseModel):
+    """Файл настроек MBR с геометрией сосуда (VesselSettings_tank.xml).
+
+    `None` — путь не задан, геометрия на backend не отправляется. Источник
+    только для чтения: SRP (WCF отдаёт SensorPosition = 0).
+    """
+
+    settings_path: Path | None = None
+
+
 class IngestionSettings(BaseModel):
     """Настройки цикла сбора: интервал, дедлайн тика, пауза при полном диске."""
 
@@ -238,6 +248,7 @@ class Settings(BaseSettings):
     db: DatabaseSettings = Field(default_factory=DatabaseSettings)
     log: LogSettings = Field(default_factory=LogSettings)
     wcf: WcfSettings = Field(default_factory=WcfSettings)
+    mbr: MbrSettings = Field(default_factory=MbrSettings)
     mock_radar: MockIOSettings = Field(default_factory=MockIOSettings)
     mock_gateway: MockIOSettings = Field(default_factory=MockIOSettings)
     ingestion: IngestionSettings = Field(default_factory=IngestionSettings)
