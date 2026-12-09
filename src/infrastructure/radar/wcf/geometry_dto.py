@@ -5,9 +5,15 @@
 WCF отдаёт `SensorPosition` = 0, поэтому SRP подставляется снаружи.
 """
 
-from typing import Self, cast
+from typing import Literal, Self, cast
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from src.domain.constants import BEAM_COUNT
 from src.domain.entities.vessel_geometry import (
@@ -17,6 +23,8 @@ from src.domain.entities.vessel_geometry import (
     SensorPose,
     VesselDimensions,
     VesselGeometry,
+    VesselRoundDimensions,
+    VesselStarDimensions,
 )
 
 
@@ -68,7 +76,7 @@ class _SensorDTO(_GeometryModel):
         return _unwrap_array(value, "BeamCalculatedData")
 
 
-class _DimensionsDTO(_GeometryModel):
+class _RectangularDimensionsDTO(_GeometryModel):
     bottom_height: FiniteFloat = Field(alias="BottomHeight")
     middle_height: FiniteFloat = Field(alias="MiddleHeight")
     top_height: FiniteFloat = Field(alias="TopHeight")
@@ -79,11 +87,75 @@ class _DimensionsDTO(_GeometryModel):
     top_x: FiniteFloat = Field(alias="TopX")
     top_y: FiniteFloat = Field(alias="TopY")
 
+    def to_entity(self) -> VesselDimensions:
+        return VesselDimensions(
+            bottom_height=self.bottom_height,
+            middle_height=self.middle_height,
+            top_height=self.top_height,
+            bottom_x=self.bottom_x,
+            bottom_y=self.bottom_y,
+            middle_x=self.middle_x,
+            middle_y=self.middle_y,
+            top_x=self.top_x,
+            top_y=self.top_y,
+        )
+
+
+class _RoundDimensionsDTO(_GeometryModel):
+    bottom_height: FiniteFloat = Field(alias="BottomHeight")
+    middle_height: FiniteFloat = Field(alias="MiddleHeight")
+    top_height: FiniteFloat = Field(alias="TopHeight")
+    bottom_diameter: FiniteFloat = Field(alias="BottomDiameter")
+    middle_diameter: FiniteFloat = Field(alias="MiddleDiameter")
+    top_diameter: FiniteFloat = Field(alias="TopDiameter")
+
+    def to_entity(self) -> VesselRoundDimensions:
+        return VesselRoundDimensions(
+            bottom_height=self.bottom_height,
+            middle_height=self.middle_height,
+            top_height=self.top_height,
+            bottom_diameter=self.bottom_diameter,
+            middle_diameter=self.middle_diameter,
+            top_diameter=self.top_diameter,
+        )
+
+
+class _StarDimensionsDTO(_GeometryModel):
+    diameter: FiniteFloat = Field(alias="Diameter")
+    height: FiniteFloat = Field(alias="Height")
+
+    def to_entity(self) -> VesselStarDimensions:
+        return VesselStarDimensions(
+            diameter=self.diameter,
+            height=self.height,
+        )
+
+
+_DimensionsDTO = (
+    _RectangularDimensionsDTO | _RoundDimensionsDTO | _StarDimensionsDTO
+)
+
 
 class WCFGeometryDTO(_GeometryModel):
-    vessel_type: str = Field(alias="VesselType")
+    vessel_type: Literal["Rectangular", "Round", "Star"] = Field(
+        alias="VesselType"
+    )
     dimensions: _DimensionsDTO = Field(alias="Dimensions")
     sensors: list[_SensorDTO] = Field(alias="Sensors", min_length=1)
+
+    @model_validator(mode="after")
+    def dimensions_match_type(self) -> Self:
+        if self.vessel_type == "Rectangular":
+            matches = isinstance(self.dimensions, _RectangularDimensionsDTO)
+        elif self.vessel_type == "Round":
+            matches = isinstance(self.dimensions, _RoundDimensionsDTO)
+        else:
+            matches = isinstance(self.dimensions, _StarDimensionsDTO)
+        if not matches:
+            raise ValueError(
+                f"dimensions do not match vessel type {self.vessel_type}"
+            )
+        return self
 
     @field_validator("sensors", mode="before")
     @classmethod
@@ -99,17 +171,7 @@ class WCFGeometryDTO(_GeometryModel):
         beams = sorted(sensor.beams, key=lambda beam: beam.index)
         return VesselGeometry(
             vessel_type=self.vessel_type,
-            dimensions=VesselDimensions(
-                bottom_height=self.dimensions.bottom_height,
-                middle_height=self.dimensions.middle_height,
-                top_height=self.dimensions.top_height,
-                bottom_x=self.dimensions.bottom_x,
-                bottom_y=self.dimensions.bottom_y,
-                middle_x=self.dimensions.middle_x,
-                middle_y=self.dimensions.middle_y,
-                top_x=self.dimensions.top_x,
-                top_y=self.dimensions.top_y,
-            ),
+            dimensions=self.dimensions.to_entity(),
             sensor=SensorPose(
                 alfa=sensor.alfa,
                 beta=sensor.beta,

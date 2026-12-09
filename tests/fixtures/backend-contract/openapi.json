@@ -1208,6 +1208,9 @@
               },
               {
                 "type": "string"
+              },
+              {
+                "type": "null"
               }
             ],
             "title": "Old"
@@ -1219,6 +1222,9 @@
               },
               {
                 "type": "string"
+              },
+              {
+                "type": "null"
               }
             ],
             "title": "New"
@@ -1266,11 +1272,26 @@
           },
           "vessel_type": {
             "type": "string",
-            "const": "Rectangular",
+            "enum": [
+              "Rectangular",
+              "Round",
+              "Star"
+            ],
             "title": "Vessel Type"
           },
           "dimensions": {
-            "$ref": "#/components/schemas/MbrDimensionsIn"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MbrDimensionsIn"
+              },
+              {
+                "$ref": "#/components/schemas/MbrRoundDimensionsIn"
+              },
+              {
+                "$ref": "#/components/schemas/MbrStarDimensionsIn"
+              }
+            ],
+            "title": "Dimensions"
           },
           "sensor": {
             "$ref": "#/components/schemas/MbrSensorIn"
@@ -1677,6 +1698,52 @@
         ],
         "title": "MbrPointIn"
       },
+      "MbrRoundDimensionsIn": {
+        "properties": {
+          "bottom_height": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Bottom Height"
+          },
+          "middle_height": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Middle Height"
+          },
+          "top_height": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Top Height"
+          },
+          "bottom_diameter": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Bottom Diameter"
+          },
+          "middle_diameter": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Middle Diameter"
+          },
+          "top_diameter": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Top Diameter"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bottom_height",
+          "middle_height",
+          "top_height",
+          "bottom_diameter",
+          "middle_diameter",
+          "top_diameter"
+        ],
+        "title": "MbrRoundDimensionsIn",
+        "description": "Круглые сечения (низ, середина, верх) и высоты частей (метры)."
+      },
       "MbrSensorIn": {
         "properties": {
           "alfa": {
@@ -1704,6 +1771,28 @@
           "srp"
         ],
         "title": "MbrSensorIn"
+      },
+      "MbrStarDimensionsIn": {
+        "properties": {
+          "diameter": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Diameter"
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Height"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "diameter",
+          "height"
+        ],
+        "title": "MbrStarDimensionsIn",
+        "description": "Размеры сосуда формы «звезда»: диаметр и высота (метры)."
       },
       "MeasurementOut": {
         "properties": {

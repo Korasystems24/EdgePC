@@ -70,6 +70,89 @@ class TestGeometryDto:
         assert set(payload["beams"][0]) == {"index", "alfa", "beta", "min_height"}
         assert len(payload["dimensions"]) == 9
 
+    # Round и Star — синтетика по полям RoundDimensions/StarDimensions
+    # (edge-agent, notes/mbr-vessel-models-wcf.md), не сверено с живым WCF.
+    @pytest.mark.parametrize(
+        ("vessel_type", "dimensions", "expected"),
+        [
+            (
+                "Round",
+                {
+                    "BottomHeight": 0.0,
+                    "MiddleHeight": 1.4,
+                    "TopHeight": 2.0,
+                    "BottomDiameter": 2.4,
+                    "MiddleDiameter": 2.4,
+                    "TopDiameter": 3.2,
+                },
+                {
+                    "bottom_height": 0.0,
+                    "middle_height": 1.4,
+                    "top_height": 2.0,
+                    "bottom_diameter": 2.4,
+                    "middle_diameter": 2.4,
+                    "top_diameter": 3.2,
+                },
+            ),
+            (
+                "Star",
+                {"Diameter": 3.2, "Height": 3.4},
+                {"diameter": 3.2, "height": 3.4},
+            ),
+        ],
+        ids=["Round", "Star"],
+    )
+    def test_round_and_star_parsed(
+        self,
+        prod_vessel: dict[str, Any],
+        vessel_type: str,
+        dimensions: dict[str, float],
+        expected: dict[str, float],
+    ) -> None:
+        vessel = copy.deepcopy(prod_vessel)
+        vessel["VesselType"] = vessel_type
+        vessel["Dimensions"] = dimensions
+
+        payload = (
+            WCFGeometryDTO.from_zeep(vessel).to_entity(SRP).model_dump(mode="json")
+        )
+
+        assert payload["vessel_type"] == vessel_type
+        assert payload["dimensions"] == expected
+        assert len(payload["beams"]) == 64
+
+    @pytest.mark.parametrize(
+        ("vessel_type", "dimensions"),
+        [
+            ("Round", {"Diameter": 3.2, "Height": 3.4}),
+            (
+                "Star",
+                {
+                    "BottomHeight": 0.0,
+                    "MiddleHeight": 1.4,
+                    "TopHeight": 2.0,
+                    "BottomDiameter": 2.4,
+                    "MiddleDiameter": 2.4,
+                    "TopDiameter": 3.2,
+                },
+            ),
+            ("Rectangular", {"Diameter": 3.2, "Height": 3.4}),
+        ],
+        ids=["Round со звездой", "Star с кругом", "Rectangular со звездой"],
+    )
+    def test_type_dimensions_mismatch_raises(
+        self,
+        prod_vessel: dict[str, Any],
+        vessel_type: str,
+        dimensions: dict[str, float],
+    ) -> None:
+        vessel = copy.deepcopy(prod_vessel)
+        vessel["VesselType"] = vessel_type
+        vessel["Dimensions"] = dimensions
+
+        with pytest.raises(Exception):  # noqa: B017 — любой отказ разбора, но не тихий успех
+            WCFGeometryDTO.from_zeep(vessel).to_entity(SRP)
+
     @pytest.mark.parametrize(
         "spoil",
         [
@@ -228,8 +311,8 @@ class TestAdapter:
         self, prod_vessel: dict[str, Any], prod_data: str
     ) -> None:
         vessel = copy.deepcopy(prod_vessel)
-        vessel["VesselType"] = "Round"
-        vessel["Dimensions"] = {"BottomDiameter": 2.4}
+        vessel["VesselType"] = "Unknown"
+        vessel["Dimensions"] = {"BottomHeight": 0.0}
         adapter = _adapter(vessel, prod_data, _FixedSrp(SRP))
         try:
             packet = await adapter.read_packet()
@@ -237,7 +320,7 @@ class TestAdapter:
             assert len(packet.beams) == 64
             assert adapter.latest_geometry() is None
             assert adapter.latest_geometry_problem() == (
-                "тип сосуда Round пока не поддерживается"
+                "тип сосуда Unknown пока не поддерживается"
             )
         finally:
             await adapter.close()
@@ -246,7 +329,7 @@ class TestAdapter:
         self, prod_vessel: dict[str, Any], prod_data: str
     ) -> None:
         vessel = copy.deepcopy(prod_vessel)
-        vessel["VesselType"] = "Round"
+        vessel["VesselType"] = "Unknown"
         client = _FakeClient(vessel, prod_data)
         adapter = WCFRadarAdapter(
             client=client,  # pyright: ignore[reportArgumentType]

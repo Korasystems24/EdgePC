@@ -31,7 +31,7 @@ from src.infrastructure.radar.wcf.mapping.vessel_mapper import RadarMapper
 from src.infrastructure.radar.wcf.selector import WCFResourceSelector
 from src.infrastructure.radar.wcf.wcf_client import WCFClient
 
-SUPPORTED_VESSEL_TYPE = "Rectangular"
+SUPPORTED_VESSEL_TYPES = ("Rectangular", "Round", "Star")
 
 
 def _read_vessel_type(raw_vessel: object) -> str | None:
@@ -110,7 +110,7 @@ class WCFRadarAdapter(RadarAdapter):
                 )
                 return
             vessel_type = _read_vessel_type(raw_vessel)
-            if vessel_type is not None and vessel_type != SUPPORTED_VESSEL_TYPE:
+            if vessel_type is not None and vessel_type not in SUPPORTED_VESSEL_TYPES:
                 self._set_problem(
                     f"тип сосуда {vessel_type} пока не поддерживается"
                 )

@@ -284,6 +284,54 @@ class TestDispatchGeometryProblem:
 
 
 class TestHttpGateway:
+    @pytest.mark.parametrize(
+        ("vessel_type", "dimensions"),
+        [
+            (
+                "Round",
+                {
+                    "BottomHeight": 0.0,
+                    "MiddleHeight": 1.4,
+                    "TopHeight": 2.0,
+                    "BottomDiameter": 2.4,
+                    "MiddleDiameter": 2.4,
+                    "TopDiameter": 3.2,
+                },
+            ),
+            ("Star", {"Diameter": 3.2, "Height": 3.4}),
+        ],
+        ids=["Round", "Star"],
+    )
+    async def test_round_and_star_match_contract(
+        self,
+        prod_vessel: dict[str, Any],
+        vessel_type: str,
+        dimensions: dict[str, float],
+    ) -> None:
+        """Синтетика, не сверено с живым WCF: проверяем только контракт с backend."""
+        vessel = dict(prod_vessel, VesselType=vessel_type, Dimensions=dimensions)
+        geometry = WCFGeometryDTO.from_zeep(vessel).to_entity(SRP)
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return httpx.Response(200, json={"changed": True})
+
+        gateway = HttpGateway(
+            HttpTransportSettings(
+                server_url="http://backend/api/v1", auth_token=SecretStr("t")
+            ),
+            bunker_id="bunker-1",
+            client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        )
+
+        await gateway.send_geometry(geometry)
+
+        body = json.loads(requests[0].content)
+        assert body["vessel_type"] == vessel_type
+        _assert_matches(body, _schema("GeometryRequest"), "GeometryRequest")
+        await gateway.close()
+
     async def test_posts_geometry_with_bunker_id(
         self, geometry: VesselGeometry
     ) -> None:
@@ -383,6 +431,16 @@ def _assert_matches(value: Any, schema: dict[str, Any], path: str) -> None:
     if "$ref" in schema:
         _assert_matches(value, _schema(schema["$ref"].rsplit("/", 1)[-1]), path)
         return
+    if "anyOf" in schema:
+        errors: list[str] = []
+        for option in schema["anyOf"]:
+            try:
+                _assert_matches(value, option, path)
+            except AssertionError as exc:
+                errors.append(str(exc))
+            else:
+                return
+        raise AssertionError(f"{path}: ни один вариант anyOf не подошёл: {errors}")
     if "const" in schema:
         assert value == schema["const"], path
     kind = schema.get("type")
