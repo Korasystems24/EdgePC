@@ -68,6 +68,13 @@ class DispatchMisconfigured(NetworkError):
     """
 
 
+class DispatchEndpointMissing(DispatchMisconfigured):
+    """
+    Сервер не знает такого запроса (404): на приёмнике старая версия.
+    Повторять тот же запрос бессмысленно — нужна выкатка приёмника.
+    """
+
+
 class WorkerSupervisorError(Exception):
     """Сбой надзора за воркерами."""
 

@@ -12,6 +12,10 @@ class RadarAdapter(ABC):
         """Геометрия, прочитанная вместе с последним пакетом, если источник её даёт."""
         return None
 
+    def latest_geometry_problem(self) -> str | None:
+        """Почему геометрии нет, если источник её не отдал."""
+        return None
+
     def raise_if_hung(self) -> None:
         return None
 

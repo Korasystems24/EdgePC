@@ -218,23 +218,74 @@ class TestAdapter:
 
             assert len(packet.beams) == 64
             assert adapter.latest_geometry() is None
+            assert adapter.latest_geometry_problem() == (
+                "геометрия MBR не разобрана: ValidationError"
+            )
+        finally:
+            await adapter.close()
+
+    async def test_unsupported_type_is_problem(
+        self, prod_vessel: dict[str, Any], prod_data: str
+    ) -> None:
+        vessel = copy.deepcopy(prod_vessel)
+        vessel["VesselType"] = "Round"
+        vessel["Dimensions"] = {"BottomDiameter": 2.4}
+        adapter = _adapter(vessel, prod_data, _FixedSrp(SRP))
+        try:
+            packet = await adapter.read_packet()
+
+            assert len(packet.beams) == 64
+            assert adapter.latest_geometry() is None
+            assert adapter.latest_geometry_problem() == (
+                "тип сосуда Round пока не поддерживается"
+            )
+        finally:
+            await adapter.close()
+
+    async def test_good_geometry_clears_problem(
+        self, prod_vessel: dict[str, Any], prod_data: str
+    ) -> None:
+        vessel = copy.deepcopy(prod_vessel)
+        vessel["VesselType"] = "Round"
+        client = _FakeClient(vessel, prod_data)
+        adapter = WCFRadarAdapter(
+            client=client,  # pyright: ignore[reportArgumentType]
+            mapper=RadarMapper(),
+            srp_source=_FixedSrp(SRP),
+        )
+        try:
+            await adapter.read_packet()
+            assert adapter.latest_geometry_problem() is not None
+
+            vessel["VesselType"] = "Rectangular"
+            await adapter.read_packet()
+
+            assert adapter.latest_geometry() is not None
+            assert adapter.latest_geometry_problem() is None
         finally:
             await adapter.close()
 
     @pytest.mark.parametrize(
-        "srp", [None, _FixedSrp(None)], ids=["нет источника", "нет SRP"]
+        ("srp", "reason"),
+        [
+            (None, "путь к файлу настроек MBR не задан"),
+            (_FixedSrp(None), "положение датчика (SRP) из настроек MBR не прочитано"),
+        ],
+        ids=["нет источника", "нет SRP"],
     )
     async def test_no_srp_no_geometry(
         self,
         prod_vessel: dict[str, Any],
         prod_data: str,
         srp: SensorPositionSource | None,
+        reason: str,
     ) -> None:
         adapter = _adapter(prod_vessel, prod_data, srp)
         try:
             await adapter.read_packet()
 
             assert adapter.latest_geometry() is None
+            assert adapter.latest_geometry_problem() == reason
         finally:
             await adapter.close()
 
@@ -257,16 +308,23 @@ class TestAdapter:
 
 class _StubRadar:
     def __init__(
-        self, packet: TelemetryPacket, geometry: VesselGeometry | None
+        self,
+        packet: TelemetryPacket,
+        geometry: VesselGeometry | None,
+        problem: str | None = None,
     ) -> None:
         self._packet = packet
         self._geometry = geometry
+        self._problem = problem
 
     async def read_packet(self) -> TelemetryPacket:
         return self._packet
 
     def latest_geometry(self) -> VesselGeometry | None:
         return self._geometry
+
+    def latest_geometry_problem(self) -> str | None:
+        return self._problem
 
     def raise_if_hung(self) -> None:
         return None
@@ -324,3 +382,28 @@ class TestIngestionPutsGeometry:
         await service.collect_once()
 
         assert store.current() == geometry
+
+    async def test_problem_replaces_geometry(
+        self, prod_vessel: dict[str, Any], prod_data: str
+    ) -> None:
+        adapter = _adapter(prod_vessel, prod_data, _FixedSrp(SRP))
+        try:
+            packet = await adapter.read_packet()
+            geometry = adapter.latest_geometry()
+        finally:
+            await adapter.close()
+        assert geometry is not None
+        store = GeometryStore()
+        store.put(geometry)
+        service = IngestionService(
+            radar_adapter=_StubRadar(
+                packet, None, "тип сосуда Round пока не поддерживается"
+            ),  # pyright: ignore[reportArgumentType]
+            repository=_MemoryRepo(),  # pyright: ignore[reportArgumentType]
+            geometry_store=store,
+        )
+
+        await service.collect_once()
+
+        assert store.current() is None
+        assert store.problem() == "тип сосуда Round пока не поддерживается"

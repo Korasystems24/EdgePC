@@ -304,6 +304,65 @@
         }
       }
     },
+    "/api/v1/geometry/problem": {
+      "post": {
+        "tags": [
+          "ingest"
+        ],
+        "summary": "Post Geometry Problem",
+        "operationId": "post_geometry_problem_api_v1_geometry_problem_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeometryProblemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeometryAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/bunkers": {
       "get": {
         "tags": [
@@ -410,6 +469,65 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LatestMeasurementOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bunkers/{bunker_id}/events": {
+      "get": {
+        "tags": [
+          "query"
+        ],
+        "summary": "List Bunker Events",
+        "description": "Журнал событий бункера, новые сверху.",
+        "operationId": "list_bunker_events_api_v1_bunkers__bunker_id__events_get",
+        "parameters": [
+          {
+            "name": "bunker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bunker Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BunkerEventOut"
+                  },
+                  "title": "Response List Bunker Events Api V1 Bunkers  Bunker Id  Events Get"
                 }
               }
             }
@@ -789,6 +907,46 @@
         ],
         "title": "BuildupOut"
       },
+      "BunkerEventOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "geometry_changed",
+              "geometry_unsupported"
+            ],
+            "title": "Type"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeometryChangedOut"
+              },
+              {
+                "$ref": "#/components/schemas/GeometryUnsupportedOut"
+              }
+            ],
+            "title": "Payload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "title": "BunkerEventOut"
+      },
       "BunkerOut": {
         "properties": {
           "id": {
@@ -806,6 +964,15 @@
           "geometry_id": {
             "type": "string",
             "title": "Geometry Id"
+          },
+          "geometry_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "catalog",
+              "problem"
+            ],
+            "title": "Geometry Status"
           }
         },
         "type": "object",
@@ -813,7 +980,8 @@
           "id",
           "name",
           "online",
-          "geometry_id"
+          "geometry_id",
+          "geometry_status"
         ],
         "title": "BunkerOut"
       },
@@ -1006,6 +1174,88 @@
         ],
         "title": "GeometryAccepted"
       },
+      "GeometryChangedOut": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/GeometryFieldChangeOut"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "beams_changed": {
+            "type": "integer",
+            "title": "Beams Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "changes",
+          "beams_changed"
+        ],
+        "title": "GeometryChangedOut"
+      },
+      "GeometryFieldChangeOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "old": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Old"
+          },
+          "new": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "old",
+          "new"
+        ],
+        "title": "GeometryFieldChangeOut"
+      },
+      "GeometryProblemRequest": {
+        "properties": {
+          "bunker_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Bunker Id"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bunker_id",
+          "reason"
+        ],
+        "title": "GeometryProblemRequest",
+        "description": "Сообщение edge, что геометрию бункера принять не удалось."
+      },
       "GeometryRequest": {
         "properties": {
           "bunker_id": {
@@ -1045,6 +1295,24 @@
           "beams"
         ],
         "title": "GeometryRequest"
+      },
+      "GeometryUnsupportedOut": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "had_geometry": {
+            "type": "boolean",
+            "title": "Had Geometry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "had_geometry"
+        ],
+        "title": "GeometryUnsupportedOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1258,6 +1526,27 @@
             },
             "type": "array",
             "title": "Beams"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurfaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "geometry_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry Version"
           }
         },
         "type": "object",
@@ -1362,7 +1651,7 @@
           "top_y"
         ],
         "title": "MbrDimensionsIn",
-        "description": "Размеры сосуда в трёх сечениях: низ, середина, верх (метры)."
+        "description": "Сечения сосуда (низ, середина, верх) и высоты его частей (метры).\n\n`*_height` — высоты нижней, средней и верхней частей, а не отметки сечений."
       },
       "MbrPointIn": {
         "properties": {
@@ -1700,6 +1989,62 @@
           "series"
         ],
         "title": "StatsOut"
+      },
+      "SurfaceOut": {
+        "properties": {
+          "nx": {
+            "type": "integer",
+            "title": "Nx"
+          },
+          "ny": {
+            "type": "integer",
+            "title": "Ny"
+          },
+          "x": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "X"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Y"
+          },
+          "z": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Z"
+          },
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nx",
+          "ny",
+          "x",
+          "y",
+          "z",
+          "min",
+          "max"
+        ],
+        "title": "SurfaceOut",
+        "description": "Сетка поверхности руды: z[j][i] — высота в узле (x[i], y[j])."
       },
       "TelemetryPacketIn": {
         "properties": {

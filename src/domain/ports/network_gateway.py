@@ -22,5 +22,12 @@ class NetworkGateway(ABC):
     @abstractmethod
     async def send_geometry(self, geometry: VesselGeometry) -> None: ...
 
+    async def send_geometry_problem(self, reason: str) -> None:
+        """Сообщить серверу, почему геометрия недоступна.
+
+        По умолчанию ничего не делает: транспорт может не поддерживать запрос.
+        """
+        return None
+
     async def close(self) -> None:
         return None

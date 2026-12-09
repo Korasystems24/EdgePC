@@ -30,7 +30,12 @@ class IngestionService:
             packet.mass,
             len(packet.beams),
         )
-        geometry = self._radar_adapter.latest_geometry()
-        if geometry is not None and self._geometry_store is not None:
-            self._geometry_store.put(geometry)
+        if self._geometry_store is not None:
+            geometry = self._radar_adapter.latest_geometry()
+            if geometry is not None:
+                self._geometry_store.put(geometry)
+            else:
+                problem = self._radar_adapter.latest_geometry_problem()
+                if problem is not None:
+                    self._geometry_store.put_problem(problem)
         return packet

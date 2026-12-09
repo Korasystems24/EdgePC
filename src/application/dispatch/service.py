@@ -11,6 +11,7 @@ from src.application.health_store import HealthStore
 from src.domain.entities.edge_event import EdgeEvent
 from src.domain.entities.vessel_geometry import VesselGeometry
 from src.domain.exceptions import (
+    DispatchEndpointMissing,
     DispatchMisconfigured,
     DispatchRejected,
     NetworkUnavailable,
@@ -18,6 +19,16 @@ from src.domain.exceptions import (
 from src.domain.ports.event_repository import EventRepository
 from src.domain.ports.network_gateway import NetworkGateway
 from src.domain.ports.telemetry_repository import TelemetryRepository
+
+MAX_REASON_CHARS = 300
+
+
+def _brief_reason(exc: Exception) -> str:
+    """Причина отказа сервера коротко: статус без тела ответа."""
+    text = str(exc).strip()
+    line = text.split(":", 1)[0] if text else type(exc).__name__
+    reason = f"сервер не принял геометрию: {line}"
+    return reason[:MAX_REASON_CHARS]
 
 
 class RetentionProgress(NamedTuple):
@@ -62,6 +73,7 @@ class DispatchService:
         self._geometry = geometry
         self._geometry_sent: VesselGeometry | None = None
         self._geometry_rejected: VesselGeometry | None = None
+        self._problem_sent: str | None = None
         self._rejection = RejectionIsolator(
             repository,
             gateway,
@@ -97,8 +109,13 @@ class DispatchService:
 
     async def _send_geometry(self) -> None:
         """Геометрия отправляется отдельно и не повторяется без изменений:
-        сервер уже знает последнюю принятую (или отвергнутую) версию."""
+        сервер уже знает последнюю принятую (или отвергнутую) версию. Если
+        геометрии нет, отправляется причина — тоже только при смене."""
         if self._geometry is None:
+            return
+        problem = self._geometry.problem()
+        if problem is not None:
+            await self._send_geometry_problem(problem)
             return
         current = self._geometry.current()
         if current is None:
@@ -111,24 +128,59 @@ class DispatchService:
             raise
         except DispatchRejected as exc:
             self._log.error(
-                "Сервер отверг геометрию MBR, повторять не будем, "
+                "Сервер отверг геометрию, повторять не будем, "
                 "пока она не изменится: {}",
                 exc,
             )
             self._geometry_rejected = current
+            await self._send_geometry_problem(_brief_reason(exc))
         except NetworkUnavailable as exc:
             self._log.warning(
-                "Геометрия MBR не ушла, повторим на следующем тике: {}",
+                "Геометрия не ушла, повторим на следующем тике: {}",
                 exc,
             )
         except Exception as exc:
             self._log.warning(
-                "Геометрия MBR не ушла, телеметрию всё равно отправляем: {}",
+                "Геометрия не ушла, телеметрию всё равно отправляем: {}",
                 exc,
             )
         else:
             self._geometry_sent = current
-            self._log.info("Геометрия MBR отправлена на backend")
+            self._problem_sent = None
+            self._log.info("Геометрия отправлена на backend")
+
+    async def _send_geometry_problem(self, reason: str) -> None:
+        if reason == self._problem_sent:
+            return
+        try:
+            await self._gateway.send_geometry_problem(reason)
+        except DispatchEndpointMissing as exc:
+            self._log.warning(
+                "Сервер не принимает сообщения о проблеме геометрии (404), "
+                "повторять не будем до смены причины: {}",
+                exc,
+            )
+            self._problem_sent = reason
+        except DispatchMisconfigured:
+            raise
+        except NetworkUnavailable as exc:
+            self._log.warning(
+                "Причина отсутствия геометрии не ушла, "
+                "повторим на следующем тике: {}",
+                exc,
+            )
+        except Exception as exc:
+            self._log.warning(
+                "Причина отсутствия геометрии не ушла, "
+                "телеметрию всё равно отправляем: {}",
+                exc,
+            )
+        else:
+            self._problem_sent = reason
+            # Следующая годная геометрия должна уйти заново: по ней сервер
+            # снимает отметку о проблеме.
+            self._geometry_sent = None
+            self._log.info("Причина отсутствия геометрии отправлена на backend")
 
     async def _send_health(self) -> None:
         snapshot = self._health.current()

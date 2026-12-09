@@ -18,6 +18,7 @@ from src.domain.entities.health_snapshot import HealthSnapshot
 from src.domain.entities.telemetry_packet import TelemetryPacket
 from src.domain.entities.vessel_geometry import VesselGeometry
 from src.domain.exceptions import (
+    DispatchEndpointMissing,
     DispatchMisconfigured,
     DispatchRejected,
     NetworkUnavailable,
@@ -28,6 +29,7 @@ TELEMETRY_PATH = "telemetry"
 EVENTS_PATH = "events"
 HEALTH_PATH = "health"
 GEOMETRY_PATH = "geometry"
+GEOMETRY_PROBLEM_PATH = "geometry/problem"
 
 MAX_ERROR_BODY_CHARS = 300
 
@@ -98,6 +100,16 @@ class HttpGateway(NetworkGateway):
             },
         )
 
+    async def send_geometry_problem(self, reason: str) -> None:
+        """Без ретраев: следующий тик диспетчера повторит сам."""
+        await self._post_json(
+            GEOMETRY_PROBLEM_PATH,
+            {
+                "bunker_id": self._bunker_id,
+                "reason": reason,
+            },
+        )
+
     async def close(self) -> None:
         await self._client.aclose()
 
@@ -145,9 +157,10 @@ class HttpGateway(NetworkGateway):
         self._raise_from_status(response)
 
     def _raise_from_status(self, response: httpx.Response) -> None:
-        """Три класса ошибок сервера: повторить позже, данные плохие, нужен
-        человек. Всё, что не разобрано явно, — последний класс: молча считать
-        неизвестный ответ успехом опаснее, чем остановить отправку."""
+        """Классы ошибок сервера: повторить позже, данные плохие, нужен
+        человек, запрос не поддерживается. Всё, что не разобрано явно, —
+        последний класс: молча считать неизвестный ответ успехом опаснее,
+        чем остановить отправку."""
         if response.is_success:
             return
 
@@ -157,6 +170,10 @@ class HttpGateway(NetworkGateway):
         if status == HTTPStatus.UNPROCESSABLE_ENTITY:
             logger.error("Сервер отверг данные (HTTP 422): {}", body)
             raise DispatchRejected(f"HTTP {status}: {body}")
+
+        if status == HTTPStatus.NOT_FOUND:
+            logger.error("Сервер не знает такого запроса (HTTP 404): {}", body)
+            raise DispatchEndpointMissing(f"HTTP {status}: {body}")
 
         if status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
             logger.error(

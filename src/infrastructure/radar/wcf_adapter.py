@@ -1,7 +1,7 @@
 import asyncio
-import time
 from concurrent.futures import CancelledError as FuturesCancelledError
 from concurrent.futures import Future, ThreadPoolExecutor
+from typing import cast
 
 from loguru import logger
 from pydantic_core import ValidationError
@@ -31,7 +31,16 @@ from src.infrastructure.radar.wcf.mapping.vessel_mapper import RadarMapper
 from src.infrastructure.radar.wcf.selector import WCFResourceSelector
 from src.infrastructure.radar.wcf.wcf_client import WCFClient
 
-GEOMETRY_WARN_INTERVAL_S = 600.0
+SUPPORTED_VESSEL_TYPE = "Rectangular"
+
+
+def _read_vessel_type(raw_vessel: object) -> str | None:
+    """Тип сосуда до разбора размеров: у неподдержанного типа их набор другой."""
+    if isinstance(raw_vessel, dict):
+        value = cast(dict[str, object], raw_vessel).get("VesselType")
+    else:
+        value = getattr(raw_vessel, "VesselType", None)
+    return value if isinstance(value, str) and value else None
 
 
 class WCFRadarAdapter(RadarAdapter):
@@ -49,11 +58,13 @@ class WCFRadarAdapter(RadarAdapter):
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="wcf")
         self._in_flight: Future[TelemetryPacket] | None = None
         self._latest_geometry: VesselGeometry | None = None
-        # Свой простой троттлинг: infrastructure не импортирует application (ADR 0001).
-        self._geometry_warned_at: dict[str, float] = {}
+        self._latest_geometry_problem: str | None = None
 
     def latest_geometry(self) -> VesselGeometry | None:
         return self._latest_geometry
+
+    def latest_geometry_problem(self) -> str | None:
+        return self._latest_geometry_problem
 
     def raise_if_hung(self) -> None:
         if self._in_flight is not None and not self._in_flight.done():
@@ -87,27 +98,40 @@ class WCFRadarAdapter(RadarAdapter):
 
     def _read_geometry(self, raw_vessel: object) -> None:
         """Геометрия — необязательное дополнение к телеметрии: любой сбой гасим
-        здесь, чтобы пакет всё равно ушёл."""
+        здесь, чтобы пакет всё равно ушёл. Вместо геометрии запоминаем причину."""
         try:
             if self._srp_source is None:
-                self._latest_geometry = None
+                self._set_problem("путь к файлу настроек MBR не задан")
                 return
             srp = self._srp_source.read()
             if srp is None:
-                self._latest_geometry = None
-                return
-            self._latest_geometry = WCFGeometryDTO.from_zeep(raw_vessel).to_entity(srp)
-        except Exception as exc:
-            text = f"{type(exc).__name__}: {exc}"
-            now = time.monotonic()
-            last = self._geometry_warned_at.get(text)
-            if last is None or now - last >= GEOMETRY_WARN_INTERVAL_S:
-                self._geometry_warned_at[text] = now
-                logger.warning(
-                    "Геометрия MBR не разобрана, телеметрия идёт без неё: {}",
-                    text,
+                self._set_problem(
+                    "положение датчика (SRP) из настроек MBR не прочитано"
                 )
-            self._latest_geometry = None
+                return
+            vessel_type = _read_vessel_type(raw_vessel)
+            if vessel_type is not None and vessel_type != SUPPORTED_VESSEL_TYPE:
+                self._set_problem(
+                    f"тип сосуда {vessel_type} пока не поддерживается"
+                )
+                return
+            geometry = WCFGeometryDTO.from_zeep(raw_vessel).to_entity(srp)
+        except Exception as exc:
+            self._set_problem(
+                f"геометрия MBR не разобрана: {type(exc).__name__}"
+            )
+            return
+        self._latest_geometry = geometry
+        self._latest_geometry_problem = None
+
+    def _set_problem(self, reason: str) -> None:
+        if reason != self._latest_geometry_problem:
+            logger.warning(
+                "Геометрия недоступна, телеметрия идёт без неё: {}",
+                reason,
+            )
+        self._latest_geometry = None
+        self._latest_geometry_problem = reason
 
     async def read_packet(self) -> TelemetryPacket:
         try:

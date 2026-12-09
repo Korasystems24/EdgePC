@@ -21,7 +21,11 @@ from src.domain.entities.edge_event import EdgeEvent
 from src.domain.entities.health_snapshot import HealthSnapshot
 from src.domain.entities.telemetry_packet import TelemetryPacket
 from src.domain.entities.vessel_geometry import Point3, VesselGeometry
-from src.domain.exceptions import DispatchRejected, NetworkUnavailable
+from src.domain.exceptions import (
+    DispatchEndpointMissing,
+    DispatchRejected,
+    NetworkUnavailable,
+)
 from src.domain.ports.network_gateway import NetworkGateway
 from src.infrastructure.network.http_gateway import HttpGateway
 from src.infrastructure.radar.wcf.geometry_dto import WCFGeometryDTO
@@ -42,6 +46,13 @@ class _Gateway(NetworkGateway):
         self.geometries: list[VesselGeometry] = []
         self.telemetry_calls = 0
         self.geometry_error: Exception | None = None
+        self.problems: list[str] = []
+        self.problem_error: Exception | None = None
+
+    async def send_geometry_problem(self, reason: str) -> None:
+        if self.problem_error is not None:
+            raise self.problem_error
+        self.problems.append(reason)
 
     async def send_geometry(self, geometry: VesselGeometry) -> None:
         if self.geometry_error is not None:
@@ -180,6 +191,98 @@ class TestDispatchGeometry:
         assert gateway.telemetry_calls == 1
 
 
+REASON = "тип сосуда Round пока не поддерживается"
+
+
+class TestDispatchGeometryProblem:
+    async def test_problem_sent_once(self) -> None:
+        gateway = _Gateway()
+        store = GeometryStore()
+        store.put_problem(REASON)
+        service = _service(gateway, store)
+
+        await service.dispatch_once()
+        await service.dispatch_once()
+
+        assert gateway.problems == [REASON]
+        assert gateway.geometries == []
+
+    async def test_same_geometry_resent_after_problem(
+        self, geometry: VesselGeometry
+    ) -> None:
+        gateway = _Gateway()
+        store = GeometryStore()
+        service = _service(gateway, store)
+        store.put(geometry)
+        await service.dispatch_once()
+
+        store.put_problem(REASON)
+        await service.dispatch_once()
+        store.put(geometry)
+        await service.dispatch_once()
+
+        assert gateway.problems == [REASON]
+        assert gateway.geometries == [geometry, geometry], (
+            "та же геометрия после проблемы уходит заново: "
+            "по ней сервер снимает отметку"
+        )
+
+    async def test_same_problem_after_recovery_sent_again(
+        self, geometry: VesselGeometry
+    ) -> None:
+        gateway = _Gateway()
+        store = GeometryStore()
+        service = _service(gateway, store)
+        store.put_problem(REASON)
+        await service.dispatch_once()
+        store.put(geometry)
+        await service.dispatch_once()
+        store.put_problem(REASON)
+        await service.dispatch_once()
+
+        assert gateway.problems == [REASON, REASON]
+
+    async def test_network_failure_retried(self) -> None:
+        gateway = _Gateway()
+        store = GeometryStore()
+        store.put_problem(REASON)
+        service = _service(gateway, store)
+        gateway.problem_error = NetworkUnavailable("нет сети")
+
+        await service.dispatch_once()
+        gateway.problem_error = None
+        await service.dispatch_once()
+
+        assert gateway.problems == [REASON]
+
+    async def test_old_backend_404_not_repeated_and_telemetry_goes(self) -> None:
+        gateway = _Gateway()
+        store = GeometryStore()
+        store.put_problem(REASON)
+        repository = _OnePending()
+        service = _service(gateway, store, repository)
+        gateway.problem_error = DispatchEndpointMissing("HTTP 404")
+
+        await service.dispatch_once()  # не падает
+        gateway.problem_error = None
+        await service.dispatch_once()
+
+        assert gateway.telemetry_calls == 1
+        assert gateway.problems == []
+
+    async def test_rejected_geometry_reported_as_problem(
+        self, geometry: VesselGeometry
+    ) -> None:
+        gateway = _Gateway()
+        store = GeometryStore()
+        store.put(geometry)
+        gateway.geometry_error = DispatchRejected('HTTP 422: {"detail": [...]}')
+
+        await _service(gateway, store).dispatch_once()
+
+        assert gateway.problems == ["сервер не принял геометрию: HTTP 422"]
+
+
 class TestHttpGateway:
     async def test_posts_geometry_with_bunker_id(
         self, geometry: VesselGeometry
@@ -207,6 +310,46 @@ class TestHttpGateway:
         body = json.loads(request.content)
         assert body == {"bunker_id": "bunker-1", **geometry.model_dump(mode="json")}
         _assert_matches(body, _schema("GeometryRequest"), "GeometryRequest")
+        await gateway.close()
+
+    async def test_posts_problem_matching_contract(self) -> None:
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return httpx.Response(200, json={"changed": True})
+
+        gateway = HttpGateway(
+            HttpTransportSettings(
+                server_url="http://backend/api/v1", auth_token=SecretStr("t")
+            ),
+            bunker_id="bunker-1",
+            client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        )
+
+        await gateway.send_geometry_problem(REASON)
+
+        assert str(requests[0].url) == "http://backend/api/v1/geometry/problem"
+        body = json.loads(requests[0].content)
+        assert body == {"bunker_id": "bunker-1", "reason": REASON}
+        _assert_matches(
+            body, _schema("GeometryProblemRequest"), "GeometryProblemRequest"
+        )
+        await gateway.close()
+
+    async def test_404_is_endpoint_missing(self) -> None:
+        gateway = HttpGateway(
+            HttpTransportSettings(
+                server_url="http://backend/api/v1", auth_token=SecretStr("t")
+            ),
+            bunker_id="bunker-1",
+            client=httpx.AsyncClient(
+                transport=httpx.MockTransport(lambda r: httpx.Response(404, json={}))
+            ),
+        )
+
+        with pytest.raises(DispatchEndpointMissing):
+            await gateway.send_geometry_problem(REASON)
         await gateway.close()
 
     async def test_422_is_rejected(self, geometry: VesselGeometry) -> None:

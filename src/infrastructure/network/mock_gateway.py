@@ -48,6 +48,10 @@ class MockNetworkGateway(NetworkGateway):
             len(geometry.beams),
         )
 
+    async def send_geometry_problem(self, reason: str) -> None:
+        await self._simulate()
+        logger.info("Mock: 'отправлена' причина отсутствия геометрии: {}", reason)
+
     async def _simulate(self) -> None:
         await asyncio.sleep(self.delay)
         if random.random() < self.fail:
