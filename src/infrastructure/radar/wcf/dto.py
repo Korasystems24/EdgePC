@@ -38,6 +38,9 @@ class WCFDataDTO(NonFiniteRejectingModel):
     # GetData: v в м³. Сходится с mass и Density (10.044 т / 0.9 т/м³ = 11.16).
     # out_volume в том же дампе — другое число (~1121), в пакет не берём.
     volume: float | None = Field(default=None, alias="v")
+    # Статус датчика Limaco: 0 норма, 1 нет обмена с MBR, 2 нет связи RS485,
+    # 3 оба. Ключа может не быть вовсе (None).
+    sensor_status: int | None = Field(default=None, alias="status")
 
     @classmethod
     def from_raw(cls, raw_data: str) -> Self:

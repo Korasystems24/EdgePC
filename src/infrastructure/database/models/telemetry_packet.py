@@ -32,6 +32,8 @@ class TelemetryPacketModel(
     avg_level: Mapped[float | None] = mapped_column(nullable=True)
     mass: Mapped[float | None] = mapped_column(nullable=True)
     volume: Mapped[float | None] = mapped_column(nullable=True)
+    # Код статуса датчика: 0 норма, 1-3 коды Limaco, 98/99 свои коды edgepc.
+    sensor_status: Mapped[int | None] = mapped_column(nullable=True)
 
     beams: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
 

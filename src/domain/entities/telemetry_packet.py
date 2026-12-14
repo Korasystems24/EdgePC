@@ -12,4 +12,5 @@ class TelemetryPacket(pydantic.BaseModel):
     avg_level: Measurement | None = None
     mass: Measurement | None = None
     volume: Measurement | None = None
+    sensor_status: int | None = None
     beams: TelemetryBeams
