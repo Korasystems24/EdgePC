@@ -1,0 +1,711 @@
+<s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing">
+  <s:Header>
+    <a:Action s:mustUnderstand="1">http://tempuri.org/ILimacoWCF/GetVesselResponse</a:Action>
+    <a:RelatesTo>urn:uuid:bcf83c96-76ff-4e37-9035-4c3f69ac7a61</a:RelatesTo>
+  </s:Header>
+  <s:Body>
+    <GetVesselResponse xmlns="http://tempuri.org/">
+      <GetVesselResult xmlns:b="Wcf.Dto.Vessels" xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+        <b:AggregatedStatus>AllOK</b:AggregatedStatus>
+        <b:AverageLevel>0</b:AverageLevel>
+        <b:AverageVoid>0</b:AverageVoid>
+        <b:CalculatedVolume TimeStamp="2026-12-09T15:25:33.6858845+03:00" ValueSourceMachine="DESKTOP-0T52HLU" UserName="super">0</b:CalculatedVolume>
+        <b:MaxLevel>0</b:MaxLevel>
+        <b:MaxVoid>0</b:MaxVoid>
+        <b:MbrAggregatedStatus>AllOK</b:MbrAggregatedStatus>
+        <b:MinLevel>0</b:MinLevel>
+        <b:MinVoid>0</b:MinVoid>
+        <b:ModbusAggregatedStatus>AllOK</b:ModbusAggregatedStatus>
+        <b:Name>tank</b:Name>
+        <b:RelativeVolume TimeStamp="2026-12-09T15:25:33.6858845+03:00" ValueSourceMachine="DESKTOP-0T52HLU" UserName="super">0</b:RelativeVolume>
+        <b:Sensors xmlns:c="Wcf.Dto.Sensors">
+          <c:SensorCalculatedData i:type="c:Sensor">
+            <c:AggregatedStatus>AllOK</c:AggregatedStatus>
+            <c:AverageLevel>0</c:AverageLevel>
+            <c:AverageVoid>0</c:AverageVoid>
+            <c:Beams xmlns:d="Wcf.Dto.Beams">
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>A1</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>11.1</d:Alfa>
+                <d:Beta>0</d:Beta>
+                <d:Index>1</d:Index>
+                <d:MinHeight>0.0002916787128670606</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>A2</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>16.1</d:Alfa>
+                <d:Beta>0</d:Beta>
+                <d:Index>2</d:Index>
+                <d:MinHeight>0.00028019531109491069</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>A3</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>21.1</d:Alfa>
+                <d:Beta>0</d:Beta>
+                <d:Index>3</d:Index>
+                <d:MinHeight>1.3999999999999997</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>A4</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>26.1</d:Alfa>
+                <d:Beta>0</d:Beta>
+                <d:Index>4</d:Index>
+                <d:MinHeight>1.4840078648770521</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>A5</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>31.1</d:Alfa>
+                <d:Beta>0</d:Beta>
+                <d:Index>5</d:Index>
+                <d:MinHeight>1.8706453863836332</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>A6</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>36.1</d:Alfa>
+                <d:Beta>0</d:Beta>
+                <d:Index>6</d:Index>
+                <d:MinHeight>2.1182823853759247</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>A7</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>41.1</d:Alfa>
+                <d:Beta>0</d:Beta>
+                <d:Index>7</d:Index>
+                <d:MinHeight>2.29270214484062</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>A8</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>46.1</d:Alfa>
+                <d:Beta>0</d:Beta>
+                <d:Index>8</d:Index>
+                <d:MinHeight>2.4239309867490508</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>B1</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>2.8</d:Alfa>
+                <d:Beta>45</d:Beta>
+                <d:Index>9</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>B2</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>7.8</d:Alfa>
+                <d:Beta>45</d:Beta>
+                <d:Index>10</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>B3</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>12.8</d:Alfa>
+                <d:Beta>45</d:Beta>
+                <d:Index>11</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>B4</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>17.8</d:Alfa>
+                <d:Beta>45</d:Beta>
+                <d:Index>12</d:Index>
+                <d:MinHeight>1.4</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>B5</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>22.8</d:Alfa>
+                <d:Beta>45</d:Beta>
+                <d:Index>13</d:Index>
+                <d:MinHeight>1.8983538931397241</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>B6</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>27.8</d:Alfa>
+                <d:Beta>45</d:Beta>
+                <d:Index>14</d:Index>
+                <d:MinHeight>2.2242668033675641</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>B7</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>32.8</d:Alfa>
+                <d:Beta>45</d:Beta>
+                <d:Index>15</d:Index>
+                <d:MinHeight>2.4236920990186985</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>B8</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>37.8</d:Alfa>
+                <d:Beta>45</d:Beta>
+                <d:Index>16</d:Index>
+                <d:MinHeight>2.5600328892915591</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>C1</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>11.1</d:Alfa>
+                <d:Beta>90</d:Beta>
+                <d:Index>17</d:Index>
+                <d:MinHeight>4.4408920985006262E-16</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>C2</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>16.1</d:Alfa>
+                <d:Beta>90</d:Beta>
+                <d:Index>18</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>C3</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>21.1</d:Alfa>
+                <d:Beta>90</d:Beta>
+                <d:Index>19</d:Index>
+                <d:MinHeight>1.3999999999999997</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000001</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>C4</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>26.1</d:Alfa>
+                <d:Beta>90</d:Beta>
+                <d:Index>20</d:Index>
+                <d:MinHeight>1.6214340713894639</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>C5</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>31.1</d:Alfa>
+                <d:Beta>90</d:Beta>
+                <d:Index>21</d:Index>
+                <d:MinHeight>2.0600636104969481</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>C6</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>36.1</d:Alfa>
+                <d:Beta>90</d:Beta>
+                <d:Index>22</d:Index>
+                <d:MinHeight>2.3283529286777087</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000004</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>C7</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>41.1</d:Alfa>
+                <d:Beta>90</d:Beta>
+                <d:Index>23</d:Index>
+                <d:MinHeight>2.5117271491657558</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000004</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>C8</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>46.1</d:Alfa>
+                <d:Beta>90</d:Beta>
+                <d:Index>24</d:Index>
+                <d:MinHeight>2.6467634959035231</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>D1</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>5.14</d:Alfa>
+                <d:Beta>135</d:Beta>
+                <d:Index>25</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>D2</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>10.14</d:Alfa>
+                <d:Beta>135</d:Beta>
+                <d:Index>26</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>D3</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>15.14</d:Alfa>
+                <d:Beta>135</d:Beta>
+                <d:Index>27</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>D4</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>20.14</d:Alfa>
+                <d:Beta>135</d:Beta>
+                <d:Index>28</d:Index>
+                <d:MinHeight>0.94935879469408269</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000001</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>D5</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>25.14</d:Alfa>
+                <d:Beta>135</d:Beta>
+                <d:Index>29</d:Index>
+                <d:MinHeight>1.2576182515456105</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>D6</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>30.14</d:Alfa>
+                <d:Beta>135</d:Beta>
+                <d:Index>30</d:Index>
+                <d:MinHeight>1.3999999999999995</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000001</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>D7</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>35.14</d:Alfa>
+                <d:Beta>135</d:Beta>
+                <d:Index>31</d:Index>
+                <d:MinHeight>1.4978923293613327</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000004</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>D8</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>40.14</d:Alfa>
+                <d:Beta>135</d:Beta>
+                <d:Index>32</d:Index>
+                <d:MinHeight>1.7525641239961138</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>0.82032879423676786</d:BeamEndPointHeight>
+                <d:BeamStatus>NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>E1</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>11.1</d:Alfa>
+                <d:Beta>180</d:Beta>
+                <d:Index>33</d:Index>
+                <d:MinHeight>0.00035310451139380916</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.0674219840519301</d:BeamEndPointHeight>
+                <d:BeamStatus>NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>E2</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>16.1</d:Alfa>
+                <d:Beta>180</d:Beta>
+                <d:Index>34</d:Index>
+                <d:MinHeight>4.4408920985006262E-16</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>E3</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>21.1</d:Alfa>
+                <d:Beta>180</d:Beta>
+                <d:Index>35</d:Index>
+                <d:MinHeight>0.8326247383526777</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>E4</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>26.1</d:Alfa>
+                <d:Beta>180</d:Beta>
+                <d:Index>36</d:Index>
+                <d:MinHeight>1.1449151650458647</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000004</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>E5</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>31.1</d:Alfa>
+                <d:Beta>180</d:Beta>
+                <d:Index>37</d:Index>
+                <d:MinHeight>1.4</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>E6</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>36.1</d:Alfa>
+                <d:Beta>180</d:Beta>
+                <d:Index>38</d:Index>
+                <d:MinHeight>1.4185609277132867</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>E7</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>41.1</d:Alfa>
+                <d:Beta>180</d:Beta>
+                <d:Index>39</d:Index>
+                <d:MinHeight>1.7360738529429547</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>E8</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>46.1</d:Alfa>
+                <d:Beta>180</d:Beta>
+                <d:Index>40</d:Index>
+                <d:MinHeight>2.049541975298415</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.0722903629940843</d:BeamEndPointHeight>
+                <d:BeamStatus>NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>F1</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>2.8</d:Alfa>
+                <d:Beta>225</d:Beta>
+                <d:Index>41</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>F2</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>7.8</d:Alfa>
+                <d:Beta>225</d:Beta>
+                <d:Index>42</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>F3</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>12.8</d:Alfa>
+                <d:Beta>225</d:Beta>
+                <d:Index>43</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000001</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>F4</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>17.8</d:Alfa>
+                <d:Beta>225</d:Beta>
+                <d:Index>44</d:Index>
+                <d:MinHeight>0.70311141427680823</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000004</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>F5</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>22.8</d:Alfa>
+                <d:Beta>225</d:Beta>
+                <d:Index>45</d:Index>
+                <d:MinHeight>1.1742034704058568</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000004</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>F6</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>27.8</d:Alfa>
+                <d:Beta>225</d:Beta>
+                <d:Index>46</d:Index>
+                <d:MinHeight>1.4</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000008</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>F7</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>32.8</d:Alfa>
+                <d:Beta>225</d:Beta>
+                <d:Index>47</d:Index>
+                <d:MinHeight>1.4052873317760792</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000001</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>F8</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>37.8</d:Alfa>
+                <d:Beta>225</d:Beta>
+                <d:Index>48</d:Index>
+                <d:MinHeight>1.7120393948029733</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>G1</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>11.1</d:Alfa>
+                <d:Beta>270</d:Beta>
+                <d:Index>49</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed</d:BeamStatus>
+                <d:Name>G2</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>16.1</d:Alfa>
+                <d:Beta>270</d:Beta>
+                <d:Index>50</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>G3</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>21.1</d:Alfa>
+                <d:Beta>270</d:Beta>
+                <d:Index>51</d:Index>
+                <d:MinHeight>1.3999999999999995</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed TopOutOfReposeAngle</d:BeamStatus>
+                <d:Name>G4</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>26.1</d:Alfa>
+                <d:Beta>270</d:Beta>
+                <d:Index>52</d:Index>
+                <d:MinHeight>1.7803066190972874</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000001</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed TopOutOfReposeAngle</d:BeamStatus>
+                <d:Name>G5</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>31.1</d:Alfa>
+                <d:Beta>270</d:Beta>
+                <d:Index>53</d:Index>
+                <d:MinHeight>2.151547068608556</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed OutOfReposeAngle</d:BeamStatus>
+                <d:Name>G6</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>36.1</d:Alfa>
+                <d:Beta>270</d:Beta>
+                <d:Index>54</d:Index>
+                <d:MinHeight>2.3882688381716646</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000001</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>G7</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>41.1</d:Alfa>
+                <d:Beta>270</d:Beta>
+                <d:Index>55</d:Index>
+                <d:MinHeight>2.5545096025518834</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>G8</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>46.1</d:Alfa>
+                <d:Beta>270</d:Beta>
+                <d:Index>56</d:Index>
+                <d:MinHeight>2.6793182882536217</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal OutOfReposeAngle</d:BeamStatus>
+                <d:Name>H1</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>5.14</d:Alfa>
+                <d:Beta>315</d:Beta>
+                <d:Index>57</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal</d:BeamStatus>
+                <d:Name>H2</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>10.14</d:Alfa>
+                <d:Beta>315</d:Beta>
+                <d:Index>58</d:Index>
+                <d:MinHeight>0</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999995</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal OutOfReposeAngle</d:BeamStatus>
+                <d:Name>H3</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>15.14</d:Alfa>
+                <d:Beta>315</d:Beta>
+                <d:Index>59</d:Index>
+                <d:MinHeight>0.90544054689995424</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed OutOfReposeAngle</d:BeamStatus>
+                <d:Name>H4</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>20.14</d:Alfa>
+                <d:Beta>315</d:Beta>
+                <d:Index>60</d:Index>
+                <d:MinHeight>1.7491681765657423</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.3999999999999997</d:BeamEndPointHeight>
+                <d:BeamStatus>TooShort NotUsed WeakSignal OutOfReposeAngle</d:BeamStatus>
+                <d:Name>H5</d:Name>
+                <d:RawStatus>2048</d:RawStatus>
+                <d:Alfa>25.14</d:Alfa>
+                <d:Beta>315</d:Beta>
+                <d:Index>61</d:Index>
+                <d:MinHeight>2.1407084034107333</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4000000000000001</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>H6</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>30.14</d:Alfa>
+                <d:Beta>315</d:Beta>
+                <d:Index>62</d:Index>
+                <d:MinHeight>2.3694953413388617</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>H7</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>35.14</d:Alfa>
+                <d:Beta>315</d:Beta>
+                <d:Index>63</d:Index>
+                <d:MinHeight>2.5214571480971188</d:MinHeight>
+              </d:BeamCalculatedData>
+              <d:BeamCalculatedData i:type="d:Beam">
+                <d:BeamEndPointHeight>1.4</d:BeamEndPointHeight>
+                <d:BeamStatus>Unknown NotUsed Disabled DistanceNotUpdating</d:BeamStatus>
+                <d:Name>H8</d:Name>
+                <d:RawStatus>0</d:RawStatus>
+                <d:Alfa>40.14</d:Alfa>
+                <d:Beta>315</d:Beta>
+                <d:Index>64</d:Index>
+                <d:MinHeight>2.6311538945163933</d:MinHeight>
+              </d:BeamCalculatedData>
+            </c:Beams>
+            <c:MaxLevel>0</c:MaxLevel>
+            <c:MaxVoid>0</c:MaxVoid>
+            <c:MbrAggregatedStatus>AllOK</c:MbrAggregatedStatus>
+            <c:MinLevel>0</c:MinLevel>
+            <c:MinVoid>0</c:MinVoid>
+            <c:ModbusAggregatedStatus>AllOK</c:ModbusAggregatedStatus>
+            <c:Name>UMB01</c:Name>
+            <c:SensorsAggregatedStatus>AllOK</c:SensorsAggregatedStatus>
+            <c:SimulationAggregatedStatus>AllOK</c:SimulationAggregatedStatus>
+            <c:Status />
+            <c:WcfIndex>0</c:WcfIndex>
+            <c:Alfa>-0.90000000000000568</c:Alfa>
+            <c:Beta>25.899999999999991</c:Beta>
+            <c:Gamma>-45</c:Gamma>
+            <c:SensorPosition xmlns:d="Wcf.Dto.Primitives">
+              <d:X>0</d:X>
+              <d:Y>0</d:Y>
+              <d:Z>0</d:Z>
+            </c:SensorPosition>
+            <c:SensorType>MultiBeam64</c:SensorType>
+          </c:SensorCalculatedData>
+        </b:Sensors>
+        <b:SensorsAggregatedStatus>AllOK</b:SensorsAggregatedStatus>
+        <b:SimulationAggregatedStatus>AllOK</b:SimulationAggregatedStatus>
+        <b:Surface i:nil="true" xmlns:c="Wcf.Dto.Primitives" />
+        <b:Dimensions i:type="b:RectangularDimensions">
+          <b:BottomHeight>0</b:BottomHeight>
+          <b:MiddleHeight>1.4</b:MiddleHeight>
+          <b:TopHeight>2</b:TopHeight>
+          <b:BottomX>1.8</b:BottomX>
+          <b:BottomY>2.4</b:BottomY>
+          <b:MiddleX>2.4</b:MiddleX>
+          <b:MiddleY>2.4</b:MiddleY>
+          <b:TopX>3.2</b:TopX>
+          <b:TopY>3.2</b:TopY>
+        </b:Dimensions>
+        <b:ProductDensity TimeStamp="0001-01-01T00:00:01" ValueSourceMachine="Unknown" UserName="Unknown">0.9</b:ProductDensity>
+        <b:ProductName TimeStamp="0001-01-01T00:00:00" ValueSourceMachine="Unknown" UserName="Unknown">Unknown</b:ProductName>
+        <b:VesselType>Rectangular</b:VesselType>
+        <b:VoidBaseHeight>0</b:VoidBaseHeight>
+      </GetVesselResult>
+    </GetVesselResponse>
+  </s:Body>
+</s:Envelope>

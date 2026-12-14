@@ -1,0 +1,110 @@
+<s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing">
+  <s:Header>
+    <a:Action s:mustUnderstand="1">http://tempuri.org/ILimacoWCF/GetDataResponse</a:Action>
+    <a:RelatesTo>urn:uuid:4f9a85f1-fb80-40ef-8b34-dedcfc15d052</a:RelatesTo>
+  </s:Header>
+  <s:Body>
+    <GetDataResponse xmlns="http://tempuri.org/">
+      <GetDataResult>1
+SiteIsLoaded=false
+0:@gur:C:\Program Files (x86)\Limaco\OPC\logs\GUR\tank-UMB01.gur
+0:@txt:C:\Program Files (x86)\Limaco\OPC\logs\TXT\tank-UMB01.txt
+0:Density:900.000000
+0:MBR:0
+0:SensorType:3
+0:TankName:tank
+0:Type:1
+0:amp:611
+0:area:50.270000
+0:average_level:0
+0:code:42
+0:counter:6302
+0:diameter:8000.000000
+0:dist:43.200000
+0:distances:4,55,46,41,47,42,36,37,103,30,34,50,48,52,45,54,83,57,71,65,41,37,111,102,120,134,193,183,261,246,251,255,298,287,253,52,198,185,154,144,241,65,197,149,201,178,162,184,66,75,40,71,65,55,51,49,98,137,58,54,34,50,39,41
+0:fk:50000.000000
+0:height:32830.000000
+0:incl_x:198
+0:incl_y[0]:1868
+0:length:10000.000000
+0:level1:1.400 2240 2048
+0:level10:1.390 192 0
+0:level11:1.390 2240 2048
+0:level12:1.400 2240 2048
+0:level13:1.390 2240 2048
+0:level14:1.390 192 0
+0:level15:1.390 1440 0
+0:level16:1.390 192 0
+0:level17:1.400 2240 2048
+0:level18:1.400 192 0
+0:level19:1.390 2240 2048
+0:level2:1.400 2240 2048
+0:level20:1.400 192 0
+0:level21:1.390 2240 2048
+0:level22:1.400 192 0
+0:level23:1.400 1440 0
+0:level24:1.400 1440 0
+0:level25:1.400 2240 2048
+0:level26:1.400 2240 2048
+0:level27:1.390 2240 2048
+0:level28:1.390 2240 2048
+0:level29:1.400 192 0
+0:level3:1.390 2240 2048
+0:level30:1.390 192 0
+0:level31:1.400 192 0
+0:level32:1.400 192 0
+0:level33:0.820 2176 2048
+0:level34:1.060 2176 2048
+0:level35:1.400 2240 2048
+0:level36:1.400 2240 2048
+0:level37:1.400 2240 2048
+0:level38:1.390 1440 0
+0:level39:1.400 1440 0
+0:level4:1.390 2240 2048
+0:level40:1.390 1440 0
+0:level41:1.070 2176 2048
+0:level42:1.390 192 0
+0:level43:1.400 2240 2048
+0:level44:1.400 192 0
+0:level45:1.400 2240 2048
+0:level46:1.400 192 0
+0:level47:1.400 192 0
+0:level48:1.400 192 0
+0:level49:1.390 192 0
+0:level5:1.400 192 0
+0:level50:1.390 192 0
+0:level51:1.390 2240 2048
+0:level52:1.390 8384 0
+0:level53:1.400 8384 0
+0:level54:1.390 4288 0
+0:level55:1.400 1440 0
+0:level56:1.400 1440 0
+0:level57:1.390 6336 2048
+0:level58:1.390 2240 2048
+0:level59:1.390 6336 2048
+0:level6:1.400 2240 2048
+0:level60:1.400 4288 0
+0:level61:1.390 6336 2048
+0:level62:1.400 1440 0
+0:level63:1.400 1440 0
+0:level64:1.400 1440 0
+0:level7:1.390 1440 0
+0:level8:1.400 1440 0
+0:level9:1.390 192 0
+0:mass:0.000000
+0:max_level:0
+0:min_level:0
+0:mode:1
+0:name:UMB01
+0:out_volume:0
+0:s:1
+0:speed:0.000000
+0:status:0
+0:statuses:2048,2048,2048,2048,0,2048,2048,0,0,0,2048,2048,2048,0,2048,0,2048,0,2048,0,2048,0,0,2048,2048,2048,2048,2048,0,0,0,0,2048,2048,2048,2048,2048,2048,0,0,2048,0,2048,0,2048,0,0,0,0,0,2048,0,0,0,0,0,2048,2048,2048,0,2048,2048,2048,0
+0:u:0.000000
+0:v:0.000000
+0:zavod:269
+</GetDataResult>
+    </GetDataResponse>
+  </s:Body>
+</s:Envelope>
